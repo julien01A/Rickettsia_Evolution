@@ -1,8 +1,43 @@
 # Rickettsia_Evolution
 
+### Genome annotation
+
+We put the `.fasta` (or `.fna`)of each assembled genome in a directory. Then, they were annotated using `Prokka (v1.14.6)` (doi: <https://doi.org/10.1093/bioinformatics/btu153>) with the following command:
+
+```
+#### bash ####
+prokka $ech-genome.fasta --locustag $ech --prefix $ech --outdir Prokka-$ech --rfam --compliant --cpus 20
+```
+
+For each genome, Prokka produces a set of useful subfiles for further analyses (see the following sections) such as: `.ffn` (list of genes with nucleotide sequence), `.faa` (list of genes with amino acid sequences), or the `.gbk` (complete genome annotation with gene positions, directions, intergenic regions, tRNA regions, etc.).
+
+### Completeness evaluation of genomes
+
+The completeness (in %), number of contigs, and total length (in bp) of each genome in `.fna` format were measured using `BUSCO (v5.3.2)` (doi: <https://github.com/metashot/busco>) and the `rickettsiales_odb10` database:
+
+```
+#### bash ####
+#!/bin/bash
+echo "Genome,Completeness(%),Num_Contigs,Total_Length(bp)" > busco_summary.csv # initialize CSV
+for fna in *.fna; do
+    genome=${fna%.fna}
+    busco_output=${genome}_BUSCO
+    echo "Running BUSCO for $genome"
+    # run BUSCO
+    busco -i "$fna" -o "$busco_output" -l rickettsiales_odb10 -m genome --cpu 10 --force
+    # get summary file
+    summary=$(ls "$busco_output"/short_summary*.txt | head -n1)
+    # extract completeness (C:%), number of contigs, and total length
+    completeness=$(grep "C:" "$summary" | head -n1 | grep -oE '[0-9]+\.[0-9]+' | head -n1)
+    num_contigs=$(grep -i "Number of contigs" "$summary" | awk '{print $1}')
+    total_length=$(grep -i "Total length" "$summary" | awk '{print $1}')
+    echo "$genome,${completeness:-NA},${num_contigs:-NA},${total_length:-NA}" >> busco_summary.csv
+done
+```
+
 ### Determining the ANI and AAI
 
-To determine the ANI of genomes, we perform an "all-vs-all" genome comparison using `fastANI (v.1.33)` (<https://github.com/ParBLiSS/FastANI>). For each genus, all the genomes in `.fna` format were placed in the same folder named `Rick_genomes/`. The script is as follow:
+To determine the ANI of genomes, we perform an "all-vs-all" genome comparison using `fastANI (v.1.33)` (<https://github.com/ParBLiSS/FastANI>). All the genomes in `.fna` format were placed in the same folder named "Rick_genomes/". The script is as follow:
 
 ```
 #### bash ####
@@ -12,7 +47,8 @@ ls /Rick_genomes/*.fna > Rick_genomes_list.txt
 fastANI --ql Rick_genomes_list.txt --rl Rick_genomes_list.txt -o Rick_genomes_result_ani.txt -t 4
 ```
 
-ezaai (v.1.2.4) (doi: <https://doi.org/10.1007/s12275-021-1154-0>, <https://github.com/endixk/ezaai>)
+For AAI, we used `EzAAI (v.1.2.4)` (doi: <https://doi.org/10.1007/s12275-021-1154-0>, <https://github.com/endixk/ezaai>). We started from the predicted protein files `.faa` of each genomes determined with prokka (see above). The `.faa` files of each genome were placed in a folder called "Genomes_EZAAI_Rick/":
+
 ```
 #### bash ####
 # produce the db for each genome (in a loop)
