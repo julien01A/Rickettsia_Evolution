@@ -1,6 +1,8 @@
+The two new *Rickettsia* and *Tisiphia* genomes strains R-Av and T-Av as well as all assembled genomes from public databases (see supplementary table) were submitted to first steps analysis to obtain genome metrics, annotations and identities.
+
 ### Genome annotation
 
-We put the `.fasta` (or `.fna`)of each assembled genome in a directory. Then, they were annotated using `Prokka (v1.14.6)` (doi: <https://doi.org/10.1093/bioinformatics/btu153>) with the following command:
+We put the `.fasta` (or `.fna`) of each assembled genome in a directory. Then, they were annotated using `Prokka (v1.14.6)` (doi: <https://doi.org/10.1093/bioinformatics/btu153>) with the following command:
 
 ```
 #### bash ####
