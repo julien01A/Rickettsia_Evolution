@@ -13,7 +13,7 @@ For each genome, Prokka produces a set of useful subfiles for further analyses (
 
 ### Completeness evaluation of genomes
 
-The completeness (in %), number of contigs, and total length (in bp) of each genome in `.fna` format were measured using `BUSCO (v5.3.2)` (doi: <https://github.com/metashot/busco>) and the `rickettsiales_odb10` database:
+The completeness (in %), number of contigs, and total length (in bp) of each genome in `.fna` format were measured using `BUSCO (v5.3.2)` (doi: <https://github.com/metashot/busco>) and the `rickettsiales_odb10` database. After running, informations were summarized in a CSV file called "busco_summary.csv" which contains one line per genome :
 
 ```
 #### bash ####
