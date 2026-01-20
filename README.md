@@ -1,38 +1,25 @@
 # Rickettsia_Evolution
 
-# 0. Librairies
-```{r, warning=FALSE, message=FALSE}
+### Determining the ANI and AAI
+
+To determine the ANI of genomes, we perform an "all-vs-all" genome comparison using `fastANI (v.1.33)` (<https://github.com/ParBLiSS/FastANI>). For each genus, all the genomes in `.fna` format were placed in the same folder named `Rick_genomes/`. The script is as follow:
 
 ```
-
-
-# 1. Bash code
+#### bash ####
+# create a list of the genomes
+ls /Rick_genomes/*.fna > Rick_genomes_list.txt
+# run fastANI on this list
+fastANI --ql Rick_genomes_list.txt --rl Rick_genomes_list.txt -o Rick_genomes_result_ani.txt -t 4
 ```
-# in local
-conda activate ezaai
 
+ezaai (v.1.2.4) (doi: <https://doi.org/10.1007/s12275-021-1154-0>, <https://github.com/endixk/ezaai>)
+```
+#### bash ####
 # produce the db for each genome (in a loop)
 for f in ./Genomes_EZAAI_Rick/*.faa; do
 name="$(basename "${f%.faa}")"
 ezaai convert -i "$f" -s prot -o "./db_EZAAI_Rick/${name}_db"
 done
-
 # calculations
 ezaai calculate -i db_EZAAI_Rick/ -j db_EZAAI_Rick/ -o EZAAI_Rick_matrix_v1.txt -t 4
-```
-
-# 2. R code
-```{r}
-library(tidyr)
-library(dplyr)
-library(heatmaply)
-aai_data <- read.table("EZAAI_Rick_matrix_v1_racc.txt", header=T,fill=T,sep="\t",dec=",")
-colnames(aai_data) <- c("Label_1", "Label_2", "AAI")
-aai_matrix <- aai_data %>% pivot_wider(names_from = Label_2, values_from = AAI)
-write.table(aai_matrix, "EZAAI_Rick_matrix_v1_matrix.txt", col.names = TRUE,row.names = FALSE, sep = "\t")
-
-ezaai_data <- read.table("EZAAI_Rick_matrix_v1_matrix.txt",  header=T, fill=T, sep="\t", dec=",", row.names = 1)
-my_palette <- colorRampPalette(c("grey40", "white","#4a6ad2"))
-ezaai_mat <- as.matrix(sapply(ezaai_data, as.numeric))
-heatmaply(ezaai_mat, colors = my_palette(100))
 ```
