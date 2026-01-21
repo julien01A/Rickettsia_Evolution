@@ -37,14 +37,14 @@ done
 
 ### Determining the ANI and AAI
 
-To determine the ANI of genomes, we perform an "all-vs-all" genome comparison using `fastANI (v.1.33)` (<https://github.com/ParBLiSS/FastANI>). All the genomes in `.fna` format were placed in the same folder named "Rick_genomes/". The script is as follow:
+To determine the ANI of genomes, we perform an "all-vs-all" genome comparison using `fastANI (v.1.33)` (<https://github.com/ParBLiSS/FastANI>). All the genomes are in `.fna` format. The script is as follow:
 
 ```
 #### bash ####
 # create a list of the genomes
-ls /Rick_genomes/*.fna > Rick_genomes_list.txt
+ls ./*.fna > Rick_genomes_list.txt
 # run fastANI on this list
-fastANI --ql Rick_genomes_list.txt --rl Rick_genomes_list.txt -o Rick_genomes_result_ani.txt -t 4
+fastANI --ql Rick_genomes_list.txt --rl Rick_genomes_list.txt -o Rick_genomes_result_ani.txt -t 15
 ```
 
 For AAI, we used `EzAAI (v.1.2.4)` (doi: <https://doi.org/10.1007/s12275-021-1154-0>, <https://github.com/endixk/ezaai>). We started from the predicted protein files `.faa` of each genomes determined with prokka (see above). The `.faa` files of each genome were placed in a folder called "Genomes_EZAAI_Rick/":
