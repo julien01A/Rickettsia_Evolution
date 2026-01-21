@@ -47,6 +47,13 @@ ls ./*.fna > Rick_genomes_list.txt
 fastANI --ql Rick_genomes_list.txt --rl Rick_genomes_list.txt -o Rick_genomes_result_ani.txt -t 15
 ```
 
+Then, we only keep genome comparison with ANI > 95%:
+
+```
+#### bash ####
+awk '$3 >= 95 {print}' Rick_genomes_result_ani.txt | sed 's|./||g; s|\.fna||g' > Rick_genomes_result_ani_95.txt
+```
+
 For AAI, we used `EzAAI (v.1.2.4)` (doi: <https://doi.org/10.1007/s12275-021-1154-0>, <https://github.com/endixk/ezaai>). We started from the predicted protein files `.faa` of each genomes determined with prokka (see above). The `.faa` files of each genome were placed in a folder called "Genomes_EZAAI_Rick/":
 
 ```
