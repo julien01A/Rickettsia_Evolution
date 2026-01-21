@@ -47,7 +47,7 @@ ls ./*.fna > Rick_genomes_list.txt
 fastANI --ql Rick_genomes_list.txt --rl Rick_genomes_list.txt -o Rick_genomes_result_ani.txt -t 15
 ```
 
-Then, we only keep genome comparison with ANI > 95%:
+Then, we only keep genome comparison with ANI ≥ 95%:
 
 ```
 #### bash ####
@@ -65,4 +65,15 @@ ezaai convert -i "$f" -s prot -o "./db_EZAAI_Rick/${name}_db"
 done
 # calculations
 ezaai calculate -i db_EZAAI_Rick/ -j db_EZAAI_Rick/ -o EZAAI_Rick_matrix_v1.txt -t 4
+# reformate the matrix into a one vs one genome analysis dataframe
+awk 'NR==1{for(i=2;i<=NF;i++)c[i]=$i;next}{for(i=2;i<=NF;i++)if($1!=c[i]){v=$i;gsub(/\./,",",v);print $1"\t"c[i]"\t"v}}' EZAAI_Rick_matrix_v1_matrix.txt > EZAAI_Rick_matrix_v1_racc_noDiag.txt
 ```
+
+Then, we only keep genome comparison with AAI ≥ 65%:
+
+```
+#### bash ####
+awk '$3 >= 65 {print}' EZAAI_Rick_matrix_v1_racc_noDiag.txt | sed 's|./||g; s|\.fna||g' > Rick_genomes_result_aai_65.txt
+```
+
+
