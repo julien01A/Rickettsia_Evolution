@@ -73,6 +73,7 @@ Then, we only keep genome comparison with AAI ≥ 65%:
 
 ```
 #### bash ####
-awk '$3 >= 65 && $1 != $2 {print}' EZAAI_Rick_matrix_v1_racc_noDiag.txt | sed 's|./||g; s|\.fna||g' > Rick_genomes_result_aai_65.txt```
+awk '$3 >= 65 && $1 != $2 {print}' EZAAI_Rick_matrix_v1_racc_noDiag.txt | sed 's|./||g; s|\.fna||g' > Rick_genomes_result_aai_65.txt
+```
 
 
