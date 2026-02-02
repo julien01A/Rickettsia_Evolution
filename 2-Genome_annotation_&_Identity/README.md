@@ -77,3 +77,17 @@ awk '$3 > 65 && $1 != $2 {print}' EZAAI_Rick_matrix_v1_racc_noDiag.txt | sed 's|
 ```
 
 
+With compareM:
+
+```
+#### bash ####
+comparem aai_wf --proteins --cpus 8 faa/ results/
+# reformate the matrix into a one vs one genome analysis dataframe
+awk 'NR>1 {print $1 "\t" $3 "\t" $6}' results/aai/aai_summary.tsv > results/aai/aai_summary_racc.txt
+```
+
+Then, we only keep genome comparison with AAI > 65%:
+
+```
+awk '$3 > 66' results/aai/aai_summary_racc.txt > results/aai/aai_summary_65.txt
+```
