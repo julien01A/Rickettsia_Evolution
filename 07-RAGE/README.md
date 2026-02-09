@@ -12,10 +12,10 @@ orthofinder -f ./genomes_faa/ -t 10 -S diamond
 # RAGE_Queries.fasta is provided in this GitHub folder.
 ```
 
-For circular chromosomes and/or plasmids, we performed a standardized and centered analysis of the genomic location of each RAGE and RAGE-like island by examining their positions relative to the origin of replication of the bacterial chromosome and/or plasmid. For each genome, the coordinates of RAGE and RAGE-like islands were retrieved, and the origin of replication was determined using `Ori-Finder version-feb2026` (Dong et al. (2022), <https://doi.org/10.1016/j.gpb.2022.10.002>, <https://tubic.org/Ori-Finder2022>) for chromosome or `OriV-Finder version-feb2026` (Li & Gao (2025), <https://doi.org/10.1093/nar/gkaf341>, <https://tubic.org/OriV-Finder/>) for plasmid(s). The linear genomic coordinates were transformed into angular values to allow comparison across genomes and/or plasmids of different lengths. Positions were expressed as degrees on a 0–360° scale, where 0° corresponds to the origin of replication.
+For circular chromosomes and/or plasmids, we performed a standardized and centered analysis of the genomic location of each RAGE and RAGE-like island by examining their positions relative to the origin of replication of the bacterial chromosome and/or plasmid. For each genome, the coordinates of RAGE and RAGE-like islands were retrieved, and the origin of replication was determined using `Ori-Finder version-feb2026` (Dong et al. (2022), <https://doi.org/10.1016/j.gpb.2022.10.002>, <https://tubic.org/Ori-Finder2022>) for chromosome and `OriV-Finder version-feb2026` (Li & Gao (2025), <https://doi.org/10.1093/nar/gkaf341>, <https://tubic.org/OriV-Finder/>) for plasmid(s). The linear genomic coordinates were transformed into angular values to allow comparison across genomes and/or plasmids of different lengths. Positions were expressed as degrees on a 0–360° scale, where 0° corresponds to the origin of replication.
 
 ```
-####xlcs####
+####xlsx####
 Angle =((MOD(R-S+N;N))/N)*360
 
 # R is the genomic coordinate of the RAGE or RAGE-like island (mean of the start and end points),
