@@ -1,5 +1,7 @@
 # Rickettsiales Associated Genetic Elements (RAGEs): Identification, prevalence, structure, evolution and genomic ecology
 
+### Detection, gene content and structural characterization
+
 The RAGE content of each genome was assessed by comparing `.faa` and `.gbk` files using `OrthoFinder v2.5.4` (<https://github.com/davidemms/OrthoFinder>, doi: <https://doi.org/10.1186/s13059-019-1832-y>) against the “RAGE” database developed in Amoros et al. (2025) (<https://doi.org/10.1371/journal.pgen.1011856>, see the supplementary table 6 associated). Orthogroup analysis allowed a major initial screening and the identification of RAGE regions *sensu largo* by detecting the main RAGE core genes (F-T4SS *Tra* genes, Ti-T4SS *Tra* genes, and associated genes) and their genomic localization. Genes without matches within (or near) the identified *sensu largo* RAGE regions were subsequently analyzed using BlastP (https://blast.ncbi.nlm.nih.gov/Blast.cgi, Altschul et al. (1990), <https://doi.org/10.1016/S0022-2836(05)80360-2>) to finalize the annotation of each region (threshold: 70% coverage and 70% identity). Upstream and downstream boundaries of the regions were examined until, when possible, the identification of a 5′ integrase and a 3′ tRNA gene, which are markers of RAGE start and end, respectively (see Giengkam et al. (2023), <https://doi.org/10.1128/msphere.00268-23>). After complete annotation, regions containing a complete or near-complete "mobilization" module (> 7 genes), including a "conjugation" module (F-T4SS *Tra*) and a "relaxosome" module (Ti-T4SS *Tra*), were considered as “true” RAGEs (see Gillespie et al. (2012), <https://doi.org/10.1128/jb.06244-11> ; Giengkam et al. (2023), <https://doi.org/10.1128/msphere.00268-23>). Regions containing at least two *Tra* genes (F- and/or Ti-T4SS) but displaying overly incomplete structures (< 7 genes) and/or being densely populated with small mobile genetic elements (*e.g.* transposases, reverse transcriptases), and therefore not qualifying as “true” RAGEs, were classified as RAGE-like islands, in reference to the WO-like islands described by Bordenstein & Bordenstein (2022) (<https://doi.org/10.1371/journal.pgen.1010227.g003>) in comparable cases involving prophages of intracellular *Wolbachia* bacteria.
 
 Here is the command for OrthoFinder:
@@ -11,6 +13,8 @@ orthofinder -f ./genomes_faa/ -t 10 -S diamond
 # genomes_faa/ contains the .faa files of the genomes, as well as RAGE_Queries.fasta, the "RAGE" database used in Amoros et al. (2025) which includes queries for the main RAGE genes.
 # RAGE_Queries.fasta is provided in this GitHub folder.
 ```
+
+### Positional analysis of RAGEs relative to replication origins
 
 For circular chromosomes and/or plasmids, we performed a standardized and centered analysis of the genomic location of each RAGE and RAGE-like island by examining their positions relative to the origin of replication of the bacterial chromosome and/or plasmid. For each genome, the coordinates of RAGE and RAGE-like islands were retrieved, and the origin of replication was determined using `Ori-Finder version-feb2026` (Dong et al. (2022), <https://doi.org/10.1016/j.gpb.2022.10.002>, <https://tubic.org/Ori-Finder2022>) for chromosome and `OriV-Finder version-feb2026` (Li & Gao (2025), <https://doi.org/10.1093/nar/gkaf341>, <https://tubic.org/OriV-Finder/>) for plasmid(s). The linear genomic coordinates were transformed into angular values to allow comparison across genomes and/or plasmids of different lengths. Positions were expressed as degrees on a 0–360° scale, where 0° corresponds to the origin of replication.
 
@@ -24,3 +28,113 @@ Angle =((MOD(R-S+N;N))/N)*360
 ```
 
 The synthesis of the data is presented in the `RAGEv2_coordinates.txt` file attached to this GitHub repository.
+
+Normalized positions of RAGEs and RAGE-like islands relative to the origin of replication were represented and analyzed independently for chromosomes and plasmids. The following script was used for the graphical representation:
+
+```
+####R####
+# librairies
+library(tidyverse)
+library(ggforce)
+# load the data
+data <- read.table("RAGEv2_coordinates.txt",sep="\t",dec=",",header =T,row.names=NULL)
+# Convert polar angle to Cartesian coordinates
+polar_to_cartesian <- function(angle_deg, radius = 1) {
+  angle_rad <- (360 - angle_deg + 90) * pi / 180
+  tibble(x = radius * cos(angle_rad), y = radius * sin(angle_rad))
+}
+# Prepare coordinates for chromosome vs plasmid
+coords <- data %>%
+  mutate(cart = map2(coordinates_360, genomic_location, ~polar_to_cartesian(.x))) %>%
+  unnest(cart) %>%
+  mutate(x = ifelse(genomic_location == "plasmid", x + 2.5, x))  # shift plasmid circle
+# Angular reference lines (for both circles)
+key_angles <- c(0, 90, 180, 270)
+repere_lines <- map_dfr(key_angles, ~{
+  polar_to_cartesian(.x) %>%
+    bind_cols(polar_to_cartesian(.x, radius = 1.1)) %>%
+    set_names(c("x_start", "y_start", "x_end", "y_end")) %>%
+    mutate(angle = .x)
+}) %>%
+  bind_rows(., mutate(., x_start = x_start + 2.5, x_end = x_end + 2.5))
+angle_labels <- repere_lines %>% mutate(x = x_end, y = y_end, label = paste0(angle, "°"))
+# Tick marks for each feature
+tick_length <- 0.1
+coords_segments <- coords %>%
+  mutate(
+    x_start = x - tick_length * cos((360 - coordinates_360 + 90) * pi / 180),
+    y_start = y - tick_length * sin((360 - coordinates_360 + 90) * pi / 180),
+    x_end   = x + tick_length * cos((360 - coordinates_360 + 90) * pi / 180),
+    y_end   = y + tick_length * sin((360 - coordinates_360 + 90) * pi / 180),
+    alpha   = ifelse(RAGE_type == "RAGE", 0.8, 0.3)
+  )
+# Function to draw full circular plot
+draw_circle_plot <- function(features) {
+  ggplot() +
+    geom_path(data = tibble(theta = seq(0, 2*pi, length.out = 200), x = cos(theta), y = sin(theta)), aes(x, y), linewidth = 1) +
+    geom_path(data = tibble(theta = seq(0, 2*pi, length.out = 200), x = cos(theta) + 2.5, y = sin(theta)), aes(x, y), linewidth = 1) +
+    geom_segment(data = features, aes(x = x_start, y = y_start, xend = x_end, yend = y_end, color = RAGE_type, alpha = alpha), linewidth = 2) +
+    geom_segment(data = repere_lines, aes(x = x_start, y = y_start, xend = x_end, yend = y_end), color = "#000000") +
+    geom_text(data = angle_labels, aes(x = x, y = y, label = label), fontface = "bold", size = 5) +
+    # Titles
+    annotate("text", x = 0, y = 1.5, label = "Chromosome", fontface = "bold") +
+    annotate("text", x = 2.5, y = 1.5, label = "Plasmid", fontface = "bold") +
+    coord_fixed() +
+    theme_void() +
+    scale_color_manual(values = c("RAGE" = "#000000", "RAGE_island" = "#CCCCCC")) +
+    scale_alpha_identity() +
+    theme(legend.position = "none")
+}
+# Draw full plot with RAGEs in black and RAGE-like islands in grey
+draw_circle_plot(coords_segments)
+
+# This plot has been deposited in this GitHb repository under the name "rage_coordinates.svg"
+```
+
+We then statistically measure whether RAGEs and RAGE-like islands preferentially localize opposite the origin of replication (ori) on chromosomes or plasmids. To this end, we retrieved the normalized position of each RAGE or RAGE-like island (0–360 degrees) and converted it to a single dimension (absolute value relative to 180 degrees). The command used is as follows:
+
+```
+####xlsx####
+Absolute_180 = 180-ABS(A-180)
+
+# A is the angle calculated above.
+```
+
+
+Once this information was collected, we performed a one-sided Student’s t-test to assess whether, on average, the positions of RAGEs and RAGE-like islands tended to be located in the region of the genome opposite the origin of replication—that is, greater than 90 degrees (absolute value) on a normalized circular scale. The scripts used for graphical visualization and statistical testing of RAGEs and RAGE-like islands on chromosomes and plasmids are provided here:
+
+```
+####R####
+# librairy
+library(tidyverse)
+# load the data
+data <- read.table("RAGEv2_coordinates.txt",sep="\t",dec=",",header =T,row.names=NULL)
+# Plot with points and mean, separated by genomic_location
+ggplot(data, aes(x = RAGE_type, y = absolute_180)) +
+  geom_jitter(width = 0.2, alpha = 0.7, size = 4, color = "gray40") +
+  stat_summary(fun = mean, geom = "crossbar", width = 0.5, color = "black", linewidth = 0.8) +
+  geom_hline(yintercept = 90, linetype = "dashed", color = "gray40") +
+  facet_wrap(~genomic_location) +
+  labs(x = "RAGE's type", y = "Position compared to ori (absolute value of 180° angles)") +
+  theme_minimal()
+# This plot has been deposited in this GitHb repository under the name "rage_position_Ori.svg"
+# T-test for each RAGE_type within each genomic_location
+test_results <- data %>%
+  group_by(genomic_location, RAGE_type) %>% 
+  summarise(mean = mean(absolute_180), 
+            p_value = t.test(absolute_180, mu = 90, alternative = "greater")$p.value,
+            test_direction = case_when(mean > 90 & p_value < 0.05 ~ "Significantly > 90",
+                                       mean < 90 & p_value < 0.05 ~ "Significantly < 90",
+                                       TRUE ~ "Not significant"),
+            .groups = "drop")
+print(test_results)
+```
+```
+# Test results
+#  genomic_location RAGE_type   mean p_value test_direction    
+# 1 chrm             RAGE           94.9  0.257  Not significant   
+# 2 chrm             RAGE_island    84.5  0.774  Not significant   
+# 3 plasmid          RAGE          113.   0.0424 Significantly > 90
+# 4 plasmid          RAGE_island    94.0  0.392  Not significant
+```
+
