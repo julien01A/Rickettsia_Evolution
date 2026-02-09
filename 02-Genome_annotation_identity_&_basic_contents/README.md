@@ -1,3 +1,5 @@
+# Genome annotation, identity and first step analyses
+
 The two new *Rickettsia* and *Tisiphia* genome strains, R-Av and T-Av, as well as all assembled genomes from public databases (see Supplementary Table), were subjected to initial analyses to obtain genome metrics, annotations, and identities.
 
 ### Genome annotation
