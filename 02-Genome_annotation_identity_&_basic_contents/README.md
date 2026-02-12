@@ -56,40 +56,27 @@ Then, we only keep genome comparison with ANI ≥ 95%:
 awk '$3 >= 95 && $1 != $2 {print}' Rick_genomes_result_ani.txt | sed 's|./||g; s|\.fna||g' > Rick_genomes_result_ani_95.txt
 ```
 
-For AAI, we used `EzAAI (v.1.2.4)` (doi: <https://doi.org/10.1007/s12275-021-1154-0>, <https://github.com/endixk/ezaai>). We started from the predicted protein files `.faa` of each genomes determined with prokka (see above). The `.faa` files of each genome were placed in a folder called "Genomes_EZAAI_Rick/":
+For AAI, we used the `aai.rb` script from `Enveomics Collection` (<https://github.com/lmrodriguezr/enveomics.git>) performing an "all-vs-all" ("Two-way") genome comparison. All the genomes are in `.faa` format predicted by `Prokka` (see above). We download the `Enveomics Collection` files, and used `ruby (v.4.0.1)` (<https://github.com/ruby/ruby>) and `blast (v.2.16.0+)` (Altschul et al. (1990), <https://doi.org/10.1016/S0022-2836(05)80360-2>, <https://github.com/blast-io/blast>) to run the `aai.rb` script:
+
 
 ```
 #### bash ####
-# produce the db for each genome (in a loop)
-for f in ./Genomes_EZAAI_Rick/*.faa; do
-name="$(basename "${f%.faa}")"
-ezaai convert -i "$f" -s prot -o "./db_EZAAI_Rick/${name}_db"
+git clone https://github.com/lmrodriguezr/enveomics.git
+
+faa_dir="faa_files"
+output="aai_results.tsv"
+echo -e "Genome1\tGenome2\tAAI" > "$output"
+export BLAST_NUM_THREADS=10
+for f1 in "$faa_dir"/*.faa; do
+  for f2 in "$faa_dir"/*.faa; do
+    if [[ "$f1" < "$f2" ]]; then
+      aai_val=$(ruby enveomics/Scripts/aai.rb -1 "$f1" -2 "$f2" | grep "Two-way AAI" | awk '{print $5}' | sed 's/%//')
+      echo -e "$(basename "$f1")\t$(basename "$f2")\t$aai_val" >> "$output"
+    fi
+  done
 done
-# calculations
-ezaai calculate -i db_EZAAI_Rick/ -j db_EZAAI_Rick/ -o EZAAI_Rick_matrix_v1.txt -t 4
-# reformate the matrix into a one vs one genome analysis dataframe
-awk 'NR==1{for(i=2;i<=NF;i++)c[i]=$i;next}{for(i=2;i<=NF;i++)if($1!=c[i]){v=$i;gsub(/\./,",",v);print $1"\t"c[i]"\t"v}}' EZAAI_Rick_matrix_v1_matrix.txt > EZAAI_Rick_matrix_v1_racc_noDiag.txt
-```
 
-Then, we only keep genome comparison with AAI > 65%:
-
-```
-#### bash ####
-awk '$3 > 65 && $1 != $2 {print}' EZAAI_Rick_matrix_v1_racc_noDiag.txt | sed 's|./||g; s|\.fna||g' > Rick_genomes_result_aai_65.txt
+# with faa_dir/ a repository containing all the .faa genome files to analyze
 ```
 
 
-With compareM:
-
-```
-#### bash ####
-comparem aai_wf --proteins --cpus 8 faa/ results/
-# reformate the matrix into a one vs one genome analysis dataframe
-awk 'NR>1 {print $1 "\t" $3 "\t" $6}' results/aai/aai_summary.tsv > results/aai/aai_summary_racc.txt
-```
-
-Then, we only keep genome comparison with AAI > 65%:
-
-```
-awk '$3 > 66' results/aai/aai_summary_racc.txt > results/aai/aai_summary_65.txt
-```
