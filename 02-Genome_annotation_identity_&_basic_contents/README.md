@@ -63,18 +63,24 @@ For AAI, we used the `aai.rb` script from `Enveomics Collection` (<https://githu
 #### bash ####
 git clone https://github.com/lmrodriguezr/enveomics.git
 
-faa_dir="faa_files"
-output="aai_results.tsv"
+faa_dir="faa_AAI"
+output="aai_enveomics_results.tsv"
 echo -e "Genome1\tGenome2\tAAI" > "$output"
-export BLAST_NUM_THREADS=10
+export BLAST_NUM_THREADS=2
+MAX_JOBS=30
+job_count=0
 for f1 in "$faa_dir"/*.faa; do
   for f2 in "$faa_dir"/*.faa; do
-    if [[ "$f1" < "$f2" ]]; then
-      aai_val=$(ruby enveomics/Scripts/aai.rb -1 "$f1" -2 "$f2" | grep "Two-way AAI" | awk '{print $5}' | sed 's/%//')
-      echo -e "$(basename "$f1")\t$(basename "$f2")\t$aai_val" >> "$output"
-    fi
+    [[ "$f1" < "$f2" ]] || continue
+
+    {
+      aai_val=$(ruby enveomics/Scripts/aai.rb -1 "$f1" -2 "$f2" | awk '/Two-way AAI/ {gsub("%","",$5); print $5}')
+      printf "%s\t%s\t%s\n" "$(basename "$f1")" "$(basename "$f2")" "$aai_val" >> "$output"
+    } &
+    ((++job_count % MAX_JOBS == 0)) && wait
   done
 done
+wait
 
 # with faa_dir/ a repository containing all the .faa genome files to analyze
 ```
