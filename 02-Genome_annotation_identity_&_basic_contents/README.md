@@ -85,4 +85,10 @@ wait
 # with faa_dir/ a repository containing all the .faa genome files to analyze
 ```
 
+Then, we only keep genome comparison with AAI > 65%:
+
+```
+#### bash ####
+awk -F'\t' 'NR==1 || $3 > 65' aai_enveomics_results.tsv > aai_enveomics_results_AAIgt65.tsv
+```
 
