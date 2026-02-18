@@ -22,6 +22,88 @@ The presence/absence matrix was encoded as follows:
 
 ```
 ####R####
+df <- read.delim("RAGE_gene_content_phylo.txt", header = TRUE, sep = "\t", check.names = FALSE)
+
+# Order of rows
+row_order <-rev(c("REArgVesRick_1","REArgVesTis_2","RELasVil_2","RELasVil_1","RbuchPL_5","REIxsREIS_1","REArgVesTis_3","RErNten_1","RERhiCon_3","RmasMTU5_1","REPolTer_1","REAspAen_1","RERhiCon_1","REIxsREIS_6","RbelOSU85389_1","RbelRML369C_1","RbelAn04_2","Roklaho_2","RrhiHJ5_2","REIxsREIS_2","REIxsREIS_4","RbuchPL_3","REArgVesTis_1","RbuchPL_4","REIxsREIS_3","RrhiHJ5_1","RECuiRiCimp_1","REDioRuf02_1","REMetSeg_1","REMetSeg_3","RbuchPL_2","RbuchPL_1","REIxsREIS_5","RESerSqu_1","OtsuKarp_1","OriGil_2","REIxsREIS_9","NucAmoFS5_1","SphinKA1pl_1","BurHumFDA899_1","REPisGeo_1","RETheAtr_1","RECilRiClec_1","REDitAng_1","REPtyAlb_1","RtamAT1_1","RasiMay_1","REIxsREIS_10","REIxpHumb_1","RfelLSULb_1","CdMegNEIS_1","REOegW744_1","TriMobKr1544_1","BanNumSAG_1","LegFalLLAP10_1","EcoliMG1655K12_plasmidFTn10_1","HamAS3_1"))
+# Rows to exclude (because not included in phylogeny)
+exclude_rows <- c("RpeaRustic_1", "REIxsREIS_7", "RhooCro_1", "Roklaho_1","RbelAn04_1", "RERhiCon_2", "RESiaLut_1", "REMetSeg_2","REDasCer_1", "TENemUli01_1")
+# Ordrer of genes
+gene_order <-c("Integrase5","Phage_like","LRR","TraA","TraL","TraE","TraK","TraB","TraV","TraC","TraW","TATm","Phage_likem","TraU","TrbC","TraN","TraF","TraH","TraG","TPRm","TraD","TraAI","TraDti","SpoT_synthase","SpoT_hydrolase","HisKinase","Dna_methyl","DnaI","TPR","ANK","cif","mystery protein","MFS transporter","Integrase3")
+# Garder uniquement colonnes gènes
+df_long <- df %>%
+  select(RAGEname, all_of(gene_order)) %>%
+  pivot_longer(-RAGEname, names_to = "Gene", values_to = "Presence")
+
+# Garder uniquement les présences et exclure certaines lignes
+df_long <- df_long %>%
+  filter(Presence == "C", !RAGEname %in% exclude_rows)
+
+# Appliquer ordre facteurs
+df_long$RAGEname <- factor(df_long$RAGEname, levels = setdiff(row_order, exclude_rows))
+df_long$Gene <- factor(df_long$Gene, levels = gene_order)   # ← obligatoire pour garder l'ordre
+
+# Définir couleurs
+gene_colors <- c(
+  "Integrase5"="red", "Integrase3"="red",
+  "Phage_like"="white","LRR"="white","TATm"="white",
+  "Phage_likem"="white","ANK"="white","cif"="white",
+  "mystery protein"="white","MFS transporter"="white",
+  "TraA"="darkgreen","TraL"="darkgreen","TraE"="darkgreen",
+  "TraK"="darkgreen","TraB"="darkgreen","TraV"="darkgreen",
+  "TraC"="darkgreen","TraW"="darkgreen","TraU"="darkgreen",
+  "TrbC"="darkgreen","TraN"="darkgreen","TraF"="darkgreen",
+  "TraH"="darkgreen","TraG"="darkgreen","TraD"="darkgreen",
+  "TraAI"="lightgreen","TraDti"="lightgreen",
+  "TPRm"="orange","SpoT_synthase"="orange",
+  "SpoT_hydrolase"="orange","HisKinase"="orange",
+  "Dna_methyl"="orange","DnaI"="orange","TPR"="orange"
+)
+
+# Préparer dataframe des longueurs
+df_length <- df %>%
+  filter(!RAGEname %in% exclude_rows) %>%
+  select(RAGEname, RAGE_length)
+
+# Conserver l'ordre des lignes
+df_length$RAGEname <- factor(df_length$RAGEname, levels = setdiff(row_order, exclude_rows))
+
+# Plot
+p_matrix <- ggplot() +
+  geom_point(data = df_long,
+             aes(x = Gene, y = RAGEname, fill = Gene),
+             shape = 21, size = 5, color = "black") +
+  scale_fill_manual(values = gene_colors) +
+  scale_x_discrete(position = "top") +
+  theme_minimal() +
+  theme(
+    panel.grid.major = element_line(color = "grey70"),
+    panel.grid.minor = element_blank(),
+    axis.text.x = element_text(angle = 45, hjust = 0, vjust = 0),
+    legend.position = "none",
+    panel.background = element_blank()
+  ) +
+  labs(x = NULL, y = NULL) +
+  coord_fixed()
+p_length <- ggplot(df_length, aes(x = RAGE_length, y = RAGEname)) +
+  geom_col(fill = "grey40") +
+  scale_x_continuous(
+    labels = scales::label_comma(),
+    breaks = seq(0, max(df_length$RAGE_length) + 10000, by = 10000)  # ← tous les 10 kb
+  ) +
+  theme_minimal() +
+  theme(
+    panel.grid.major.x = element_line(color = "grey70"),  # ← traits verticaux
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    axis.text.x = element_text(angle = 45, vjust = 0.5),
+    axis.title.y = element_blank(),
+    axis.text.y = element_blank(),
+    axis.ticks.y = element_blank()
+  ) +
+  labs(x = "RAGE length (bp)", y = NULL)
+p_matrix + p_length +
+  plot_layout(widths = c(5, 1))
 
 ```
 
