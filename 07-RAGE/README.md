@@ -22,8 +22,12 @@ The presence/absence matrix was encoded as follows:
 
 ```
 ####R####
+# librairies
+library(tidyverse)
+library(patchwork)
+library(scales)
+# load the data
 df <- read.delim("RAGE_gene_content_phylo.txt", header = TRUE, sep = "\t", check.names = FALSE)
-
 # Order of rows
 row_order <-rev(c("REArgVesRick_1","REArgVesTis_2","RELasVil_2","RELasVil_1","RbuchPL_5","REIxsREIS_1","REArgVesTis_3","RErNten_1","RERhiCon_3","RmasMTU5_1","REPolTer_1","REAspAen_1","RERhiCon_1","REIxsREIS_6","RbelOSU85389_1","RbelRML369C_1","RbelAn04_2","Roklaho_2","RrhiHJ5_2","REIxsREIS_2","REIxsREIS_4","RbuchPL_3","REArgVesTis_1","RbuchPL_4","REIxsREIS_3","RrhiHJ5_1","RECuiRiCimp_1","REDioRuf02_1","REMetSeg_1","REMetSeg_3","RbuchPL_2","RbuchPL_1","REIxsREIS_5","RESerSqu_1","OtsuKarp_1","OriGil_2","REIxsREIS_9","NucAmoFS5_1","SphinKA1pl_1","BurHumFDA899_1","REPisGeo_1","RETheAtr_1","RECilRiClec_1","REDitAng_1","REPtyAlb_1","RtamAT1_1","RasiMay_1","REIxsREIS_10","REIxpHumb_1","RfelLSULb_1","CdMegNEIS_1","REOegW744_1","TriMobKr1544_1","BanNumSAG_1","LegFalLLAP10_1","EcoliMG1655K12_plasmidFTn10_1","HamAS3_1"))
 # Rows to exclude (because not included in phylogeny)
