@@ -166,7 +166,6 @@ Absolute_180 = 180-ABS(A-180)
 # A is the angle calculated above.
 ```
 
-
 Once this information was collected, we performed a one-sided Student’s t-test to assess whether, on average, the positions of RAGEs and RAGE-like islands tended to be located in the region of the genome opposite the origin of replication—that is, greater than 90 degrees (absolute value) on a normalized circular scale. The scripts used for graphical visualization and statistical testing of RAGEs and RAGE-like islands on chromosomes and plasmids are provided here:
 
 ```
@@ -206,6 +205,6 @@ print(test_results)
 
 ### Fruchterman–Reingold RAGE network based on pairwise ANI
 
-ANIs were calculated using fastani (see section 02 of the GitHub)
+For this analysis, RAGE-like islands were removed. ANIs were calculated on "true" RAGE sequences using `fastANI` (see section 02 of the GitHub). Results were then filtred to only keep pairwise ANI values ≥80% (treshold used by Siozios et al. (2024), <https://doi.org/10.1016/j.cub.2024.10.044>) and ≥50% of the query fragment shared with the reference sequence. The Fruchterman–Reingold network was then represented with `Gephi v.0.10` (<https://gephi.org/>). The pairwise ANI file filtred with values ≥80%, prior to removing the ≥50% treshold similarity is available on this GitHub repository under the name "Rick_genomes_result_ani_80.txt"
 
 ### Test the statistical correlation between co-phylogenies
