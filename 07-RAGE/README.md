@@ -16,15 +16,17 @@ orthofinder -f ./genomes_faa/ -t 10 -S diamond
 
 ### Graphical representation of RAGE structures
 
-We used in-house R scripts to visualize selected RAGE structures. To visualize a structure map of some selected RAGEs... The script is as follow:
+#### (i) Structure map
 
-```
-####R####
-```
+To generate, the structure map of three selected RAGEs and RAGE-like island, we first 
+
+was generated using `clinker v.0.0.32` (Gilchrist and Chooi (2021), <https://doi.org/10.1093/bioinformatics/btab007>)
+
+#### (ii) Presence/Absence matrix
 
 To fully assess the gene content and length of the described RAGE elements, we focused only on chromosomes and plasmids that were completely or nearly circularized for the following analyses. A presence/absence matrix of key genes was generated along with associated metadata, named `RAGE_gene_content_phylo.txt`, available in this GitHub folder.
 
-The presence/absence matrix was encoded as follows:
+The presence/absence matrix was encoded as follows using an in-house R script:
 
 ```
 ####R####
