@@ -4,7 +4,7 @@ The two new *Rickettsia* and *Tisiphia* genome strains, R-Av and T-Av, as well a
 
 ### Genome annotation
 
-We put the `.fasta` (or `.fna`) of each assembled genome in a directory. Then, they were annotated using `Prokka (v1.14.6)` (doi: <https://doi.org/10.1093/bioinformatics/btu153>) with the following command:
+We put the `.fasta` (or `.fna`) of each assembled genome in a directory. Then, they were annotated using `Prokka (v1.14.6)` (Seemann (2014), <https://doi.org/10.1093/bioinformatics/btu153>) with the following command:
 
 ```
 #### bash ####
@@ -15,7 +15,7 @@ For each genome, Prokka produces a set of useful subfiles for further analyses (
 
 ### Completeness evaluation of genomes
 
-The completeness (in %), number of contigs, and total length (in bp) of each genome in `.fna` format were measured using `BUSCO (v5.3.2)` (doi: <https://github.com/metashot/busco>) and the `rickettsiales_odb10` database. After running, informations were summarized in a CSV file called "busco_summary.csv" which contains one line per genome :
+The completeness (in %), number of contigs, and total length (in bp) of each genome in `.fna` format were measured using `BUSCO (v5.3.2)` (<https://github.com/metashot/busco>) and the `rickettsiales_odb10` database. After running, informations were summarized in a CSV file called "busco_summary.csv" which contains one line per genome :
 
 ```
 #### bash ####
