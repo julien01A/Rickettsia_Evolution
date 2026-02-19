@@ -92,3 +92,4 @@ Then, we only keep genome comparison with AAI > 65%:
 awk -F'\t' 'NR==1 || $3 > 65' aai_enveomics_results.tsv > aai_enveomics_results_AAIgt65.tsv
 ```
 
+The Fruchterman–Reingold networks were then represented with `Gephi v.0.10` (<https://gephi.org/>).
