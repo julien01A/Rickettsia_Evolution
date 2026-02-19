@@ -18,9 +18,7 @@ orthofinder -f ./genomes_faa/ -t 10 -S diamond
 
 #### (i) Structure map
 
-To generate, the structure map of three selected RAGEs and RAGE-like island, we first 
-
-was generated using `clinker v.0.0.32` (Gilchrist and Chooi (2021), <https://doi.org/10.1093/bioinformatics/btab007>)
+To generate, the structure map of three selected RAGEs and RAGE-like island, we first retrieved their three respective sequences, then annotated them with `Prokka` (see section 02 of the GitHub), and the precise identification of each gene was manually curated (see section above). For the graphical representation, we used `clinker v.0.0.32` (Gilchrist and Chooi (2021), <https://doi.org/10.1093/bioinformatics/btab007>) implemented on the `CAGECAT webserver` (<https://cagecat.bioinformatics.nl/>). The default parameters were applied.
 
 #### (ii) Presence/Absence matrix
 
@@ -205,5 +203,9 @@ print(test_results)
 # 3 plasmid          RAGE          113.   0.0424 Significantly > 90
 # 4 plasmid          RAGE_island    94.0  0.392  Not significant
 ```
+
+### Fruchterman–Reingold RAGE network based on pairwise ANI
+
+ANIs were calculated using fastani (see section 02 of the GitHub)
 
 ### Test the statistical correlation between co-phylogenies
