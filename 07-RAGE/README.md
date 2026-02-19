@@ -16,7 +16,13 @@ orthofinder -f ./genomes_faa/ -t 10 -S diamond
 
 ### Graphical representation of RAGE structures
 
-We used in-house R scripts to visualize selected RAGE structures. To fully assess the gene content and length of the described RAGE elements, we focused only on chromosomes and plasmids that were completely or nearly circularized for the following analyses. A presence/absence matrix of key genes was generated along with associated metadata, named `RAGE_gene_content_phylo.txt`, available in this GitHub folder.
+We used in-house R scripts to visualize selected RAGE structures. To visualize a structure map of some selected RAGEs... The script is as follow:
+
+```
+####R####
+```
+
+To fully assess the gene content and length of the described RAGE elements, we focused only on chromosomes and plasmids that were completely or nearly circularized for the following analyses. A presence/absence matrix of key genes was generated along with associated metadata, named `RAGE_gene_content_phylo.txt`, available in this GitHub folder.
 
 The presence/absence matrix was encoded as follows:
 
@@ -198,3 +204,4 @@ print(test_results)
 # 4 plasmid          RAGE_island    94.0  0.392  Not significant
 ```
 
+### Test the statistical correlation between co-phylogenies
