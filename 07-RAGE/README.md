@@ -18,7 +18,7 @@ orthofinder -f ./genomes_faa/ -t 10 -S diamond
 
 #### (i) Structure map
 
-To generate, the structure map of three selected RAGEs and RAGE-like island, we first retrieved their three respective sequences, then annotated them with `Prokka` (see section 02 of the GitHub), and the precise identification of each gene was manually curated (see section above). For the graphical representation, we used `clinker v.0.0.32` (Gilchrist and Chooi (2021), <https://doi.org/10.1093/bioinformatics/btab007>) implemented on the `CAGECAT webserver` (<https://cagecat.bioinformatics.nl/>). The default parameters were applied.
+To generate the structure map of three selected RAGEs and RAGE-like island, we first retrieved their three respective sequences, then annotated them with `Prokka` (see section 02 of the GitHub), and the precise identification of each gene was manually curated (see section above). For the graphical representation, we used `clinker v.0.0.32` (Gilchrist and Chooi (2021), <https://doi.org/10.1093/bioinformatics/btab007>) implemented on the `CAGECAT webserver` (<https://cagecat.bioinformatics.nl/>). The default parameters were applied.
 
 #### (ii) Presence/Absence matrix
 
@@ -224,12 +224,28 @@ RAGE_dist <- read.table("RAGE_distance.txt", header = TRUE, row.names = 1, sep =
 RAGE_dist <- as.dist(RAGE_dist)
 #Mantel
 common_taxa <- intersect(labels(Bacteria_dist), labels(RAGE_dist))
-host_dist <- as.dist(as.matrix(Bacteria_dist)[common_taxa, common_taxa])
+Bacteria_dist <- as.dist(as.matrix(Bacteria_dist)[common_taxa, common_taxa])
 RAGE_dist <- as.dist(as.matrix(RAGE_dist)[common_taxa, common_taxa])
 mantel_res <- mantel(Bacteria_dist,  RAGE_dist, method = "spearman", permutations = 9999)
 mantel_res
 # plot
-mantel_df <- data.frame(Host = as.vector(host_dist), Microbiome = as.vector(RAGE_dist))
-p_mantel <- ggplot(mantel_df, aes(x = Bacteria, y = Microbiome)) + geom_point(size = 5, alpha = 0.6) + geom_smooth(method = "lm", se = TRUE, color="black",fill="grey70") + labs(x = "Phylogenetic distance of Core genome Bacteria", y = "Phylogenetic distance of RAGE") + theme_classic(base_size = 12)
+mantel_df <- data.frame(Bacteria = as.vector(Bacteria_dist), RAGE = as.vector(RAGE_dist))
+p_mantel <- ggplot(mantel_df, aes(x = Bacteria, y = RAGE)) + geom_point(size = 5, alpha = 0.6) + geom_smooth(method = "lm", se = TRUE, color="black",fill="grey70") + labs(x = "Phylogenetic distance of Core genome Bacteria", y = "Phylogenetic distance of RAGE") + theme_classic(base_size = 12)
 p_mantel
+```
+
+```
+Mantel statistic based on Spearman's rank correlation rho 
+
+Call:
+mantel(xdis = Bacteria_dist, ydis = RAGE_dist, method = "spearman",      permutations = 9999) 
+
+Mantel statistic r: 0.2577 
+      Significance: 0.0018 
+
+Upper quantiles of permutations (null model):
+   90%    95%  97.5%    99% 
+0.0901 0.1252 0.1604 0.2032 
+Permutation: free
+Number of permutations: 9999
 ```
