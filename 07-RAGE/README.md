@@ -222,7 +222,7 @@ Bacteria_dist <- as.dist(Bacteria_dist)
 # Load the distance matrix of RAGEs
 RAGE_dist <- read.table("RAGE_distance.txt", header = TRUE, row.names = 1, sep = "\t", dec = ",", check.names = FALSE)
 RAGE_dist <- as.dist(RAGE_dist)
-#Mantel
+# Mantel
 common_taxa <- intersect(labels(Bacteria_dist), labels(RAGE_dist))
 Bacteria_dist <- as.dist(as.matrix(Bacteria_dist)[common_taxa, common_taxa])
 RAGE_dist <- as.dist(as.matrix(RAGE_dist)[common_taxa, common_taxa])
@@ -252,4 +252,39 @@ Number of permutations: 9999
 
 Then, we calculated ML phylogenetic trees with the two alignment files using raxml-ng (see section 03 of this GitHub), and models JTT+G4 for RAGEs and JTT+I+G4 for Bacteria core single genes. The newick files obtained were deposited in this GitHub repository under the name "RAGE_tree.nwk" and "Bacteria_tree.nwk", and then used for an additionnal Mantel test based on branch lengths:
 
+```
+####R####
+# load the libraries
+library(vegan)
+library(ggplot2)
+library(ape)
+# Read the newick trees and calculate the distance matrix based on branch lengths
+bac_tree <- read.tree("Bacteria_tree.nwk")
+Bacteria_dist <- cophenetic.phylo(bac_tree)
+Bacteria_dist <- as.dist(Bacteria_dist)
+rage_tree <- read.tree("RAGE_tree.nwk")
+RAGE_dist <- cophenetic.phylo(rage_tree)
+RAGE_dist <- as.dist(RAGE_dist)
+# Mantel
+common_taxa <- intersect(labels(Bacteria_dist), labels(RAGE_dist))
+Bacteria_dist <- as.dist(as.matrix(Bacteria_dist)[common_taxa, common_taxa])
+RAGE_dist <- as.dist(as.matrix(RAGE_dist)[common_taxa, common_taxa])
+mantel_res <- mantel(Bacteria_dist, RAGE_dist, method = "spearman", permutations = 9999)
+mantel_res
+```
 
+```
+Mantel statistic based on Spearman's rank correlation rho 
+
+Call:
+mantel(xdis = Bacteria_dist, ydis = RAGE_dist, method = "spearman",      permutations = 9999) 
+
+Mantel statistic r: 0.171 
+      Significance: 0.0228 
+
+Upper quantiles of permutations (null model):
+  90%   95% 97.5%   99% 
+0.096 0.131 0.166 0.212 
+Permutation: free
+Number of permutations: 9999
+```
