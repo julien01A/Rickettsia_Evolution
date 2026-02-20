@@ -209,7 +209,7 @@ For this analysis, RAGE-like islands were removed. ANIs were calculated on "true
 
 ### Test the statistical correlation between co-phylogenies
 
-Two new curated, gap-free alignments were generated for the Mantel test: (i) the `RAGE alignment` (419 amino acids) obtained by concatenating *traE*, *traK*, and *traU* genes for each RAGE, and (ii) the `Bacterial core alignment` (120,029 amino acids) obtained by concatenating 455 shared single-copy orthologous genes identified with `Orthofinder` (see section 03 of this GitHub) and including *Rickettsia* and *Tisiphia* genomes (without outgroups). The same label names were used in both alignments. Each RAGE label corresponds exactly to the matching bacterial concatenated core single-gene entry. For genomes containing multiple RAGEs, the corresponding bacterial concatenated core sequence was duplicated as many times as necessary to ensure a strict one-to-one correspondence between entries in the two alignments. Using these two alignments, we computed two pairwise distance matrices based on the Hamming dissimilarity algorithm implemented in `UGENE`: (i) RAGE_distance.txt and (ii) Bacteria_distance.txt, deposited in this GitHub repository. These matrices were then used as input for the following script:
+Two new curated, gap-free alignments were generated for the Mantel test: (i) the `RAGE alignment` (419 amino acids) obtained by concatenating *traE*, *traK*, and *traU* genes for each RAGE, and (ii) the `Bacterial core alignment` (120,029 amino acids) obtained by concatenating 455 shared single-copy orthologous genes identified with `Orthofinder` (see section 03 of this GitHub) and including *Rickettsia* and *Tisiphia* genomes (without outgroups). The same label names were used in both alignments. Each RAGE label corresponds exactly to the matching bacterial concatenated core single-gene entry. For genomes containing multiple RAGEs, the corresponding bacterial concatenated core sequence was duplicated as many times as necessary to ensure a strict one-to-one correspondence between entries in the two alignments. Using these two alignments, we computed two pairwise distance matrices (AAI) based on the Hamming dissimilarity algorithm implemented in `UGENE`: (i) RAGE_distance.txt and (ii) Bacteria_distance.txt, deposited in this GitHub repository. These matrices were then used as input for the following script:
 
 ```
 ####R####
@@ -250,5 +250,6 @@ Permutation: free
 Number of permutations: 9999
 ```
 
-Then, we calculated ML phylogenetic trees with the two alignment files using raxml-ng (see section 03 of this GitHub), and models JTT+G4 for RAGEs and JTT+I+G4 for Bacteria core single genes. The newick files obtained were deposited in this GitHub repository under the name "RAGE_distance.nwk" and "Bacteria_distance.nwk", and then used for an additionnal Mantel test. The resulting matrices (RAGE_distance.txt and Bacteria_distance.txt) are available .
+Then, we calculated ML phylogenetic trees with the two alignment files using raxml-ng (see section 03 of this GitHub), and models JTT+G4 for RAGEs and JTT+I+G4 for Bacteria core single genes. The newick files obtained were deposited in this GitHub repository under the name "RAGE_tree.nwk" and "Bacteria_tree.nwk", and then used for an additionnal Mantel test based on branch lengths:
+
 
