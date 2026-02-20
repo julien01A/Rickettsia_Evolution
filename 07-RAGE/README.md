@@ -250,7 +250,7 @@ Permutation: free
 Number of permutations: 9999
 ```
 
-Then, we calculated ML phylogenetic trees with the two alignment files using raxml-ng (see section 03 of this GitHub), and models JTT+G4 for RAGEs and JTT+I+G4 for Bacteria core single genes. The newick files obtained were deposited in this GitHub repository under the name "RAGE_tree.nwk" and "Bacteria_tree.nwk", and then used for an additionnal Mantel test based on branch lengths:
+Then, we calculated ML phylogenetic trees with the two alignment files using `raxml-ng` (see section 03 of this GitHub), and models JTT+G4 for RAGEs and JTT+I+G4 for Bacteria core single genes. The newick files obtained were deposited in this GitHub repository under the name "RAGE_tree.nwk" and "Bacteria_tree.nwk", and then used for an additionnal Mantel test based on branch lengths:
 
 ```
 ####R####
@@ -272,7 +272,6 @@ RAGE_dist <- as.dist(as.matrix(RAGE_dist)[common_taxa, common_taxa])
 mantel_res <- mantel(Bacteria_dist, RAGE_dist, method = "spearman", permutations = 9999)
 mantel_res
 ```
-
 ```
 Mantel statistic based on Spearman's rank correlation rho 
 
