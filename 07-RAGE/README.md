@@ -249,3 +249,6 @@ Upper quantiles of permutations (null model):
 Permutation: free
 Number of permutations: 9999
 ```
+
+Then, we calculated ML phylogenetic trees with the two alignment files using raxml-ng (see section 03 of this GitHub), and models JTT+G4 for RAGEs and JTT+I+G4 for Bacteria core single genes. The newick files obtained were deposited in this GitHub repository under the name "RAGE_distance.nwk" and "Bacteria_distance.nwk", and then used for an additionnal Mantel test. The resulting matrices (RAGE_distance.txt and Bacteria_distance.txt) are available .
+
