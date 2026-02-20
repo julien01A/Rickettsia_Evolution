@@ -208,3 +208,28 @@ print(test_results)
 For this analysis, RAGE-like islands were removed. ANIs were calculated on "true" RAGE sequences using `fastANI` (see section 02 of the GitHub). Results were then filtred to only keep pairwise ANI values ≥80% (treshold used by Siozios et al. (2024), <https://doi.org/10.1016/j.cub.2024.10.044>) and ≥50% of the query fragment shared with the reference sequence. The Fruchterman–Reingold network was then represented with `Gephi v.0.10` (<https://gephi.org/>). The pairwise ANI file filtred with values ≥80%, prior to removing the ≥50% treshold similarity is available on this GitHub repository under the name "Rick_genomes_result_ani_80.txt"
 
 ### Test the statistical correlation between co-phylogenies
+
+Two new curated, gap-free alignments were generated for the Mantel test: (i) the `RAGE alignment` (419 amino acids) obtained by concatenating *traE*, *traK*, and *traU* genes for each RAGE, and (ii) the `Bacterial core alignment` (120,029 amino acids) obtained by concatenating 455 shared single-copy orthologous genes identified with `Orthofinder` (see section 03 of this GitHub) and including *Rickettsia* and *Tisiphia* genomes (without outgroups). The same label names were used in both alignments. Each RAGE label corresponds exactly to the matching bacterial concatenated core single-gene entry. For genomes containing multiple RAGEs, the corresponding bacterial concatenated core sequence was duplicated as many times as necessary to ensure a strict one-to-one correspondence between entries in the two alignments. Using these two alignments, we computed two pairwise distance matrices based on the Hamming dissimilarity algorithm implemented in `UGENE`: (i) RAGE_distance.txt and (ii) Bacteria_distance.txt, deposited in this GitHub repository. These matrices were then used as input for the following script:
+
+```
+####R####
+# load the libraries
+library(vegan)
+library(ggplot2)
+# Load the distance matrix of Core genome bacteria
+Bacteria_dist <- read.table("Bacteria_distance.txt", header = TRUE, row.names = 1, sep = "\t", dec = ",", check.names = FALSE)
+Bacteria_dist <- as.dist(Bacteria_dist)
+# Load the distance matrix of RAGEs
+RAGE_dist <- read.table("RAGE_distance.txt", header = TRUE, row.names = 1, sep = "\t", dec = ",", check.names = FALSE)
+RAGE_dist <- as.dist(RAGE_dist)
+#Mantel
+common_taxa <- intersect(labels(Bacteria_dist), labels(RAGE_dist))
+host_dist <- as.dist(as.matrix(Bacteria_dist)[common_taxa, common_taxa])
+RAGE_dist <- as.dist(as.matrix(RAGE_dist)[common_taxa, common_taxa])
+mantel_res <- mantel(Bacteria_dist,  RAGE_dist, method = "spearman", permutations = 9999)
+mantel_res
+# plot
+mantel_df <- data.frame(Host = as.vector(host_dist), Microbiome = as.vector(RAGE_dist))
+p_mantel <- ggplot(mantel_df, aes(x = Bacteria, y = Microbiome)) + geom_point(size = 5, alpha = 0.6) + geom_smooth(method = "lm", se = TRUE, color="black",fill="grey70") + labs(x = "Phylogenetic distance of Core genome Bacteria", y = "Phylogenetic distance of RAGE") + theme_classic(base_size = 12)
+p_mantel
+```
