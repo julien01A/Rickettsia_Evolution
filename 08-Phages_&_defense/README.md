@@ -19,6 +19,48 @@ for f in *.fna; do
     echo "=== PROKKA : $sample ==="
     prokka --kingdom Viruses --outdir prokka_${sample} --prefix ${sample} $f
 done
+# Iterates over all Prokka output directories and runs DIAMOND BLASTp to compare each sample’s protein file against the PHROG database, saving the best hit for each protein.
+PHROG_DB="phrog_all"  # phrog_all.dmnd
+for dir in prokka_*; do
+    if [ -d "$dir" ]; then
+        sample=$(basename "$dir" | sed 's/^prokka_//')
+        faa_file="${dir}/${sample}.faa"
+        if [ -f "$faa_file" ]; then
+            echo "=== PHROG : $sample ==="
+            diamond blastp -d $PHROG_DB -q $faa_file -o ${dir}/${sample}_phrog_hits.tab --outfmt 6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore stitle --max-target-seqs 1 --evalue 1e-5
+        else
+            echo "!!! No FAA file found for $sample"
+        fi
+    fi
+done
+# Iterates over Prokka output directories and updates each GFF file by replacing “hypothetical protein” annotations with the corresponding best PHROG hit from the DIAMOND results
+for dir in prokka_*; do
+    if [ -d "$dir" ]; then
+        sample="${dir#prokka_}"
+        gff_file="${dir}/${sample}.gff"
+        hits_file="${dir}/${sample}_phrog_hits.tab"
+        out_file="${dir}/${sample}_phrog_annot.gff"
+        if [ ! -f "$gff_file" ] || [ ! -f "$hits_file" ]; then
+            echo "!!! Missing files for $sample."
+            continue
+        fi
+        echo "=== Fusion Prokka + PHROG : $sample ==="
+        while IFS= read -r line; do
+            if [[ "$line" == \#* ]]; then
+                echo "$line"
+                continue
+            fi
+            prot_id=$(echo "$line" | awk -F'\t' '{print $9}' | grep -o "ID=[^;]*" | cut -d'=' -f2)
+            if [[ -n "$prot_id" && "$line" == *"hypothetical protein"* ]]; then
+                new_annot=$(grep -P "^${prot_id}\t" "$hits_file" | head -n 1 | cut -f13-)
+                if [[ -n "$new_annot" ]]; then
+                    line=$(echo "$line" | sed "s/hypothetical protein/${new_annot}/")
+                fi
+            fi
+            echo "$line"
+        done < "$gff_file" > "$out_file"
+    fi
+done
 ```
 
 Hypothetical proteins or genes with unknown functions were compared using `BLASTp` (<https://blast.ncbi.nlm.nih.gov/Blast.cgi>) against the `NCBI database` to complete the annotation. 
