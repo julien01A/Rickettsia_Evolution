@@ -2,9 +2,9 @@
 
 ### Prediction, gene content and structural characterization
 
-Putative prophage content were assessed using the `PHAge Search Tool Enhanced Release`, so-called `PHASTER v.march2026` (Arndt et al. (2016), <https://doi.org/10.1093/nar/gkw387>, <https://phaster.ca/>). The `.fna` files of each genomes were submitted on `PHASTER`: Number of predicted prophage regions, completeness (Intact, Questionnable or Incomplete) and positions were retained.
+Before this study, as little information existed regarding the presence, structure, or phylogenetic origin of prophages in Rickettsia and Tisiphia, we undertook a de novo exploration. To begin, putative prophage content were assessed using the `PHAge Search Tool Enhanced Release`, so-called `PHASTER v.march2026` (Arndt et al. (2016), <https://doi.org/10.1093/nar/gkw387>, <https://phaster.ca/>). The `.fna` files of each genomes were submitted on `PHASTER`: Number of predicted prophage regions, completeness (Intact, Questionnable or Incomplete) and positions were retained.
 
-For further investigations, we then subselected the "Intact" and "Questionnable" prophages from complete, or nearly complete, circularized *Rickettsia* and *Tisiphia* genomes. Putative prophage `.fna` sequences were retrieved and annotated using `prokka v1.14.6` (Seemann (2014), <https://doi.org/10.1093/bioinformatics/btu153>) using the `--kingdom Viruses` option followed by a comparison with the `Virus Remote Homologous Groups database (PHROGS)` (Terzian et al. (2021), <https://doi.org/10.1093/nargab/lqab067>, <https://phrogs.lmge.uca.fr/>):
+For further investigations, we then selected a random subset of the "Intact" and "Questionnable" prophages from complete, or nearly complete, circularized *Rickettsia* and *Tisiphia* genomes. Putative prophage `.fna` sequences were retrieved and annotated using `prokka v1.14.6` (Seemann (2014), <https://doi.org/10.1093/bioinformatics/btu153>) using the `--kingdom Viruses` option followed by a comparison with the `Virus Remote Homologous Groups database (PHROGS)` (Terzian et al. (2021), <https://doi.org/10.1093/nargab/lqab067>, <https://phrogs.lmge.uca.fr/>):
 
 ```
 ####bash####
@@ -65,15 +65,14 @@ done
 
 Hypothetical proteins or genes with unknown functions were compared using `BLASTp` (<https://blast.ncbi.nlm.nih.gov/Blast.cgi>) against the `NCBI database` to complete the annotation. 
 
-Once the annotation of each putative prophage sequence was achieved, we found that most of these sequences encoded a `Major head protein`. This protein was then used to screen complete or nearly complete circularized *Rickettsia* and *Tisiphia* genomes using `OrthoFinder v2.5.4` (Emms & Kelly (2019), <https://doi.org/10.1186/s13059-019-1832-y>, <https://github.com/davidemms/OrthoFinder>) to check for potential "miss" from PHASTER:
+Once the annotation of each putative prophage sequence was achieved, we found that most of these sequences encoded one or several of these genes: `Major head protein`, `Terminase large subunit`, `Tail assembly protein`, `Tail protein`, `Head-tail joining` and/or `Head-tail adaptor`. These protein were then used to screen complete or nearly complete circularized *Rickettsia* and *Tisiphia* genomes using `OrthoFinder v2.5.4` (Emms & Kelly (2019), <https://doi.org/10.1186/s13059-019-1832-y>, <https://github.com/davidemms/OrthoFinder>):
 
 ```
 ####bash####
 orthofinder -f ./genomes_faa/ -t 10 -S diamond
 
-# genomes_faa/ contains the .faa files of the genomes, as well as Major_head_queries.fasta.
-# Major_head_queries.fasta is provided in this GitHub folder.
+# genomes_faa/ contains the .faa files of the genomes, as well as Major_head_queries.fasta, Terminase_large_subunit.fasta, Tail_assembly_protein.fasta, Tail_protein.fasta, Head_tail_joining.fasta and Head_tail_adaptor.fasta
 ```
 
-Positive matches were then further investigated by retrieving the 50,000-nt nucleotide regions upstream and downstream of the newly identified Major head proteins in their respective genomes. The retrieved regions were subsequently annotated using the method described above.
+Each positive matches were manually inspected using `UGENE v52.0` (Okonechnikov et al. (2012), <https://doi.org/10.1093/bioinformatics/bts091>, <https://ugene.net/>). The number of corresponding proteins was retrieved. For positive matches of the Major head protein (the most common protein shared by putative prophages), we further investigated by retrieving the 50,000-nt nucleotide regions upstream and downstream of the newly identified major head proteins in their respective genomes. The retrieved regions were subsequently annotated using the method described above.
 
