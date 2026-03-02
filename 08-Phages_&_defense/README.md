@@ -21,7 +21,9 @@ for f in *.fna; do
 done
 ```
 
-Hypothetical proteins or genes with unknown functions were compared using `BLASTp` (<https://blast.ncbi.nlm.nih.gov/Blast.cgi>) against the `NCBI database` to complete the annotation. Once the annotation of each putative prophage sequence was achieved, we found that most of these sequences encoded a major head protein. This protein was then used to screen complete or nearly complete circularized *Rickettsia* and *Tisiphia* genomes using `OrthoFinder v2.5.4` (Emms & Kelly (2019), <https://doi.org/10.1186/s13059-019-1832-y>, <https://github.com/davidemms/OrthoFinder>) to check for potential "miss" from PHASTER:
+Hypothetical proteins or genes with unknown functions were compared using `BLASTp` (<https://blast.ncbi.nlm.nih.gov/Blast.cgi>) against the `NCBI database` to complete the annotation. 
+
+Once the annotation of each putative prophage sequence was achieved, we found that most of these sequences encoded a `Major head protein`. This protein was then used to screen complete or nearly complete circularized *Rickettsia* and *Tisiphia* genomes using `OrthoFinder v2.5.4` (Emms & Kelly (2019), <https://doi.org/10.1186/s13059-019-1832-y>, <https://github.com/davidemms/OrthoFinder>) to check for potential "miss" from PHASTER:
 
 ```
 ####bash####
@@ -30,3 +32,6 @@ orthofinder -f ./genomes_faa/ -t 10 -S diamond
 # genomes_faa/ contains the .faa files of the genomes, as well as Major_head_queries.fasta.
 # Major_head_queries.fasta is provided in this GitHub folder.
 ```
+
+Positive matches were then further investigated by retrieving the 50,000-nt nucleotide regions upstream and downstream of the newly identified Major head proteins in their respective genomes. The retrieved regions were subsequently annotated using the method described above.
+
