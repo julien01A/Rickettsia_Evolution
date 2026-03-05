@@ -65,7 +65,7 @@ done
 
 Hypothetical proteins or genes with unknown functions were compared using `BLASTp` (<https://blast.ncbi.nlm.nih.gov/Blast.cgi>) against the `NCBI database` to complete the annotation. 
 
-Once the annotation of each putative prophage sequence was achieved, we found that most of these sequences encoded one or several of these genes: `Major head protein`, `Terminase large subunit`, `Tail assembly protein`, `Tail protein`, `Head-tail joining` and/or `Head-tail adaptor`. These protein were then used to screen complete or nearly complete circularized *Rickettsia* and *Tisiphia* genomes using `OrthoFinder v2.5.4` (Emms & Kelly (2019), <https://doi.org/10.1186/s13059-019-1832-y>, <https://github.com/davidemms/OrthoFinder>):
+Once the annotation of each putative prophage sequence was achieved, we found that most of these sequences encoded one or several of these genes: `Major head protein`, `Terminase large subunit`, `Tail assembly protein`, `Tail protein`, `Head-tail joining` and/or `Head-tail adaptor`. These protein were then used to screen the *Rickettsia* and *Tisiphia* genomes using `OrthoFinder v2.5.4` (Emms & Kelly (2019), <https://doi.org/10.1186/s13059-019-1832-y>, <https://github.com/davidemms/OrthoFinder>):
 
 ```
 ####bash####
@@ -74,5 +74,5 @@ orthofinder -f ./genomes_faa/ -t 10 -S diamond
 # genomes_faa/ contains the .faa files of the genomes, as well as Major_head_queries.fasta, Terminase_large_subunit.fasta, Tail_assembly_protein.fasta, Tail_protein.fasta, Head_tail_joining.fasta and Head_tail_adaptor.fasta
 ```
 
-Each positive matches were manually inspected using `UGENE v52.0` (Okonechnikov et al. (2012), <https://doi.org/10.1093/bioinformatics/bts091>, <https://ugene.net/>). The number of corresponding proteins was retrieved. For positive matches of the `Major head protein` (the most common protein shared by putative prophages), we further investigated by retrieving the 50,000-nt nucleotide regions upstream and downstream of the newly identified major head proteins in their respective genomes. The retrieved regions were subsequently annotated using the method described above where we identified the key phage components and a putative prophage length.
+Each positive matches were manually inspected using `UGENE v52.0` (Okonechnikov et al. (2012), <https://doi.org/10.1093/bioinformatics/bts091>, <https://ugene.net/>). The number of corresponding proteins was retrieved (As pseudogenizations and insertions of sequences within ancestral genes are frequent, two outputs of the same protein were counted as a single protein if they were spaced by 10 genes or fewer.). For positive matches of the `Major head protein` (the most common protein shared by putative prophages), we further investigated by retrieving the 50,000-nt nucleotide regions upstream and downstream of the newly identified major head proteins in their respective genomes. The retrieved regions were subsequently annotated using the method described above where we identified the key phage components and a putative prophage length.
 
