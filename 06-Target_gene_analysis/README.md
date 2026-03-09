@@ -2,7 +2,7 @@
 
 For some target genes, we used a whole-gene query approach to screen its presence/absence and number in the *Rickettsia* and *Tisiphia* genomes. We used `OrthoFinder v2.5.4` (<https://github.com/davidemms/OrthoFinder>, doi: <https://doi.org/10.1186/s13059-019-1832-y>) to compare the predicted proteins of the `.faa` files against specific queries for `Biotin operon`, `Undecim cluster`, `Virulence factors`, `cif genes`, `Spaid`, `Pif`, `RIP`, `Octomom`, and `APSE`. The queries used for the target genes listed above are deposited in this GitHub section.
 
-To screen the *cif* genes, please consult theses references for the complete method used: Amoros et al, 2025 (<https://doi.org/10.1371/journal.pgen.1011856>, <https://github.com/julien01A/cif_evolution>).
+To screen the *cif* genes, please consult this reference for the complete method used: Amoros et al, 2025 (<https://doi.org/10.1371/journal.pgen.1011856>, <https://github.com/julien01A/cif_evolution>).
 
 Here is the command for OrthoFinder:
 
