@@ -80,6 +80,6 @@ For the six phage proteins screened, positive matches were manually inspected us
 
 ### 3. Gene content
 
-We then deeply explored each OrthoFinder-based putative prophage region by annotating the region as well as the upstream and downstream regions. To this end, the `.faa` files of the corresponding regions in each complete, or nearly complete, genome were compared against the PHROG database (<https://phrogs.lmge.uca.fr/>) and hypothetical proteins or genes with unknown functions were compared using `BLASTp` (<https://blast.ncbi.nlm.nih.gov/Blast.cgi>) against the `NCBI database` to complete the annotation.
+We then deeply explored each OrthoFinder-based putative prophage region by annotating the region as well as the upstream and downstream regions. To this end, the `.faa` files of the corresponding regions in each complete, or nearly complete, genome were compared against the PHROG database (<https://phrogs.lmge.uca.fr/>). Hypothetical proteins or genes with unknown functions were then deeply analysed with blast using (i) `BLASTp` (<https://blast.ncbi.nlm.nih.gov/Blast.cgi>) against the `NCBI database` (treshold: 70% identityn 70% coverage), and (ii) Blast against the `NCBI Virus` (<https://www.ncbi.nlm.nih.gov/labs/virus/vssi/#/>, treshold: score >80) to complete the annotation.
 
 
