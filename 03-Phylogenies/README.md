@@ -40,17 +40,22 @@ do mafft "$file" > "$file"
 done
 ```
 
-For each SCO, ambigious hypervariable regions were removed using `trimAl v1.2rev59` (Capella-Gutiérrez et al. (2009), <https://doi.org/10.1093/bioinformatics/btp348>, <https://github.com/inab/trimal>). Then, all SCO sequences were concatenated using `Amas v1.0` (Borowiec (2016), <https://doi.org/10.7717/peerj.1660>, <https://github.com/marekborowiec/AMAS>) in a single file:
+For each SCO, ambigious hypervariable regions were removed using `trimAl v1.4.1` (Capella-Gutiérrez et al. (2009), <https://doi.org/10.1093/bioinformatics/btp348>, <https://github.com/inab/trimal>). Then, all SCO sequences were concatenated using `seqkit v2.1.0` (Shen et al. (2024), <https://doi.org/10.1002/imt2.191>, <https://github.com/shenwei356/seqkit)>) in a single file:
 
 ```
 ####bash####
+mkdir Single_Copy_Orthologue_Sequences_trimal
 cp ./Single_Copy_Orthologue_Sequences/*_align.fasta ./Single_Copy_Orthologue_Sequences_trimal/
-for file in /Single_Copy_Orthologue_Sequences_trimal/*
+
+for file in ./Single_Copy_Orthologue_Sequences_trimal/*
 do trimal -in "$file" -out "$file" -fasta -gt 1 -cons 50
 done
-for file in /Single_Copy_Orthologue_Sequences_trimal/*
+
+for file in ./Single_Copy_Orthologue_Sequences_trimal/*
 do awk '/^>/{print ">organism" ++i; next}{print}' < "$file" > "${file%_align.fasta}_rename.fasta"
 done
+
+mkdir Single_Copy_Orthologue_Sequences_AMAS
 cp ./Single_Copy_Orthologue_Sequences_trimal/*_rename.fasta ./Single_Copy_Orthologue_Sequences_AMAS/
 
 # for concatenation
