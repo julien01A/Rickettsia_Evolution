@@ -35,7 +35,7 @@ For each SCO, sequences were individually aligned using `MAFFT`:
 
 ```
 ####bash####
-for file in /Single_Copy_Orthologue_Sequences/*
+for file in Single_Copy_Orthologue_Sequences/*
 do mafft "$file" > "${file%.fa}_align.fasta"
 done
 ```
