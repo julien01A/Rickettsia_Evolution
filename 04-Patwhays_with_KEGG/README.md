@@ -80,5 +80,5 @@ done
         done
         echo
     done
-) > DNArepair_copy_number_matrix.txt
+) > DNArepair_copy_number_matrix_complete.txt
 ```
