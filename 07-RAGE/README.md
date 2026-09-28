@@ -18,7 +18,7 @@ orthofinder -f ./genomes_faa/ -t 10 -S diamond
 
 #### (i) Structure map
 
-To generate the structure map of three selected RAGEs and RAGE-like island, we first retrieved their three respective sequences, then annotated them with `Prokka` (see section 02 of the GitHub), and the precise identification of each gene was manually curated (see section above). For the graphical representation, we used `clinker v.0.0.32` (Gilchrist and Chooi (2021), <https://doi.org/10.1093/bioinformatics/btab007>) implemented on the `CAGECAT webserver` (<https://cagecat.bioinformatics.nl/>). The default parameters were applied.
+To generate the structure map of selected RAGEs and RAGE-like island, we first retrieved their respective sequences, then annotated them with `Prokka` (see section 02 of the GitHub), and the precise identification of each gene was manually curated (see section above). For the graphical representation, we used `clinker v.0.0.32` (Gilchrist and Chooi (2021), <https://doi.org/10.1093/bioinformatics/btab007>) implemented on the `CAGECAT webserver` (<https://cagecat.bioinformatics.nl/>). The default parameters were applied.
 
 #### (ii) Presence/Absence matrix
 
