@@ -39,6 +39,8 @@ done
 
 ### Determining the ANI and AAI
 
+### (i) ANI
+
 To determine the ANI of genomes, we perform an "all-vs-all" genome comparison using `fastANI (v.1.33)` (<https://github.com/ParBLiSS/FastANI>). All the genomes are in `.fna` format. The script is as follow:
 
 ```
@@ -55,6 +57,8 @@ Then, we only keep genome comparison with ANI ≥ 95%:
 #### bash ####
 awk '$3 >= 95 && $1 != $2 {print}' Rick_genomes_result_ani.txt | sed 's|./||g; s|\.fna||g' > Rick_genomes_result_ani_95.txt
 ```
+
+### (ii) AAI
 
 For AAI, we used the `aai.rb` script from `Enveomics Collection` (<https://github.com/lmrodriguezr/enveomics.git>) performing an "all-vs-all" ("Two-way") genome comparison. All the genomes are in `.faa` format predicted by `Prokka` (see above). We download the `Enveomics Collection` files, and used `ruby (v.4.0.1)` (<https://github.com/ruby/ruby>) and `blast (v.2.16.0+)` (Altschul et al. (1990), <https://doi.org/10.1016/S0022-2836(05)80360-2>, <https://github.com/blast-io/blast>) to run the `aai.rb` script:
 
