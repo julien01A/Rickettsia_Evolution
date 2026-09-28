@@ -1,8 +1,8 @@
 # Pathway composition based on KO numbers
 
-KEGG is a database resource for representation and analysis of biological systems. Dans cette étude, les voies métaboliques, les systèmes de sécrétions et les systèmes de réparation de l'ADN ont été estimé par la prédiction des KEGG Orthology (KO) numbers dans les génomes analysés. Pour cela, All genomes were annotated for functions and metabolic pathways on the basis of the KEGG database using anvi’o (v8) 
+`KEGG` (<https://www.kegg.jp/kegg/>; Kanehisa et al. 2024, <https://doi.org/10.1093/nar/gkae909>) is a database resource for the representation and analysis of biological systems. In this study, metabolic pathways, secretion systems, and DNA repair systems were assessed by predicting **KEGG Orthology (KO)** numbers in the analyzed genomes. All genomes were functionally annotated based on the KEGG database using `anvi’o` (v8) (<https://anvio.org/>, Eren et al. 2021, <https://doi.org/10.1038/s41564-020-00834-3>).
 
-First, we create the `contigs database` for each genome using the command anvi-gen-contigs-database:
+First, a `contigs database` was created for each genome using the `anvi-gen-contigs-database` command:
 ```
 # Loop through all .fasta files and create an anvi'o database (.db) for each genome
 for f in *.fasta; do
@@ -13,7 +13,7 @@ for f in *.fasta; do
 done
 ```
 
-Then, we annotated the `contigs databases` with KOfams (anvi-run-kegg-kofams):
+Then, the `contigs databases` were annotated with `KOfams` using the `anvi-run-kegg-kofams` command:
 ```
 # Copy the KEGG database into the working directory
 scp -r san:/databases/anvio_data/KEGG/ .
@@ -26,10 +26,10 @@ done
 
 ### 1. Metabolic pathways
 
-To dévoiler les capacités métaboliques des génomes, nous avons utilisé la commande anvi-estimate-metabolism de anvi’o:
+To characterize the metabolic potential encoded by each genome, KEGG-based metabolic pathways and modules were reconstructed using the `anvi-estimate-metabolism` command in anvi’o:
 ```
 # Define the output file
-output_file="all_metabolism_results.txt"
+output_file="FULL_v2_metabolism_results.txt"
 # Loop through all .db files and estimate metabolism
 for db in *.db; do
     prefix="${db%.db}"
@@ -43,11 +43,15 @@ for f in *_modules.txt; do
 done
 ```
 
+The raw output file, `FULL_v2_metabolism_results.txt`, is available on this GitHub repository.
+
 ### 2. Secretion systems and DNA repair systems 
 
-Genomes were also screened for the presence and copy number of specific genes by exporting functional annotations with anvi-export-functions and filtering for the corresponding KOs. We did it for the secretion system genes and the DNA repair systems. Pour ces deux ensembles, nous avons recherché les KO numbers d'intérets référencés dans les bases de données nommées Secretion.txt et DNArepair.txt (plus d'information de ces bases de données disponibles dans les version "details" de ces bases de données). Ces bases de données sont disponibles dans ce fichier GitHub. Ci-dessous, nous allons détaillé le protocole utilisé pour les DNA repair systems; la démarche est similaire pour les systèmes de sécrétion.
+Genomes were also screened for the presence and copy number of specific genes by exporting functional annotations with `anvi-export-functions` and searching for the corresponding KO numbers. This analysis was performed for genes associated with **secretion systems** and **DNA repair systems**. For both functional categories, KO numbers of interest were defined using two curated lists, `Secretion.txt` and `DNArepair.txt`, for secretion systems and DNA repair systems, respectively. Additional information on the selected KO numbers and their associated functions is provided in the corresponding “details” files. All these files are available in this GitHub repository.
 
-Compare the annotations Kofam des génomes with the DNA repair KO list (DNArepair.txt) and create a summary file:
+Below, we describe the procedure used to identify and quantify KO numbers associated with DNA repair systems. The same procedure was applied to secretion systems.
+
+The KOfam annotations of each genome were compared with the list of DNA repair-associated KO numbers provided in `DNArepair.txt`, and a summary matrix reporting the copy number of each KO in each genome was generated:
 ```
 # Load the DNA repair KO numbers into an array.
 mapfile -t knumbers < DNArepair.txt
@@ -82,3 +86,5 @@ done
     done
 ) > DNArepair_copy_number_matrix_complete.txt
 ```
+
+The raw output files, `DNArepair_copy_number_matrix_complete.txt` and its equivalent for secretion systems, `Secretion_copy_number_matrix_complete.txt`, are available in this GitHub repository.
