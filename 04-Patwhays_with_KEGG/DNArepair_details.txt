@@ -1,0 +1,199 @@
+Category	subcategory	abb	full_name	Knumber
+DNA polymerases and their subunits	DNA polymerase I	polA	DNA polymerase I [EC:2.7.7.7]	K02335
+DNA polymerases and their subunits	DNA polymerase II	polB	DNA polymerase II small subunit [EC:2.7.7.7]	K02323
+DNA polymerases and their subunits	DNA polymerase II	polC	DNA polymerase II large subunit [EC:2.7.7.7]	K02322
+DNA polymerases and their subunits	DNA polymerase III	dnaE	DNA polymerase III subunit alpha [EC:2.7.7.7]	K02337
+DNA polymerases and their subunits	DNA polymerase III	dnaN	DNA polymerase III subunit beta [EC:2.7.7.7]	K02338
+DNA polymerases and their subunits	DNA polymerase III	holC	DNA polymerase III subunit chi [EC:2.7.7.7]	K02339
+DNA polymerases and their subunits	DNA polymerase III	holA	DNA polymerase III subunit delta [EC:2.7.7.7]	K02340
+DNA polymerases and their subunits	DNA polymerase III	holB	DNA polymerase III subunit delta' [EC:2.7.7.7]	K02341
+DNA polymerases and their subunits	DNA polymerase III	dnaQ	DNA polymerase III subunit epsilon [EC:2.7.7.7]	K02342
+DNA polymerases and their subunits	DNA polymerase III	dnaX	DNA polymerase III subunit gamma/tau [EC:2.7.7.7]	K02343
+DNA polymerases and their subunits	DNA polymerase III	holD	DNA polymerase III subunit psi [EC:2.7.7.7]	K02344
+DNA polymerases and their subunits	DNA polymerase III	holE	DNA polymerase III subunit theta [EC:2.7.7.7]	K02345
+DNA polymerases and their subunits	DNA polymerase III	polC	DNA polymerase III subunit alpha, Gram-positive type [EC:2.7.7.7]	K03763
+DNA polymerases and their subunits	DNA polymerase alpha	POLA1	DNA polymerase alpha subunit A [EC:2.7.7.7]	K02320
+DNA polymerases and their subunits	DNA polymerase alpha	POLA2	DNA polymerase alpha subunit B	K02321
+DNA polymerases and their subunits	DNA polymerase beta	POLB	DNA polymerase beta [EC:2.7.7.7 4.2.99.-]	K02330
+DNA polymerases and their subunits	DNA polymerase delta	POLD1	DNA polymerase delta subunit 1 [EC:2.7.7.7]	K02327
+DNA polymerases and their subunits	DNA polymerase delta	POLD2	DNA polymerase delta subunit 2	K02328
+DNA polymerases and their subunits	DNA polymerase delta	POLD3	DNA polymerase delta subunit 3	K03504
+DNA polymerases and their subunits	DNA polymerase delta	POLD4	DNA polymerase delta subunit 4	K03505
+DNA polymerases and their subunits	DNA polymerase epsilon	POLE	DNA polymerase epsilon subunit 1 [EC:2.7.7.7]	K02324
+DNA polymerases and their subunits	DNA polymerase epsilon	POLE2	DNA polymerase epsilon subunit 2 [EC:2.7.7.7]	K02325
+DNA polymerases and their subunits	DNA polymerase epsilon	POLE3	DNA polymerase epsilon subunit 3 [EC:2.7.7.7]	K02326
+DNA polymerases and their subunits	DNA polymerase epsilon	POLE4	DNA polymerase epsilon subunit 4 [EC:2.7.7.7]	K03506
+DNA polymerases and their subunits	DNA polymerase lambda	POLL	DNA polymerase lambda [EC:2.7.7.7 4.2.99.-]	K03512
+DNA polymerases and their subunits	DNA polymerase archaea type	pol	DNA polymerase, archaea type [EC:2.7.7.7]	K02319
+Endonucleases, Exonucleases and Enzymes of DNA treatment	AP endonucleases	APEX1	AP endonuclease 1 [EC:4.2.99.18]	K10771
+Endonucleases, Exonucleases and Enzymes of DNA treatment	AP endonucleases	APEX2	AP endonuclease 2 [EC:4.2.99.18]	K10772
+Endonucleases, Exonucleases and Enzymes of DNA treatment	Exodeoxyribonucleases	recJ	single-stranded-DNA-specific exonuclease [EC:3.1.-.-]	K07462
+Endonucleases, Exonucleases and Enzymes of DNA treatment	Exodeoxyribonucleases	sbcB, exoI	exodeoxyribonuclease I [EC:3.1.11.1]	K01141
+Endonucleases, Exonucleases and Enzymes of DNA treatment	Exodeoxyribonucleases	xseA	exodeoxyribonuclease VII large subunit [EC:3.1.11.6]	K03601
+Endonucleases, Exonucleases and Enzymes of DNA treatment	Exodeoxyribonucleases	xseB	exodeoxyribonuclease VII small subunit [EC:3.1.11.6]	K03602
+Endonucleases, Exonucleases and Enzymes of DNA treatment	Exodeoxyribonucleases	exoX	exodeoxyribonuclease X [EC:3.1.11.-]	K10857
+Endonucleases, Exonucleases and Enzymes of DNA treatment	Exodeoxyribonucleases	EXO1	exonuclease 1 [EC:3.1.-.-]	K10746
+Endonucleases, Exonucleases and Enzymes of DNA treatment	Flap endonuclease-1	FEN1, RAD2	flap endonuclease-1 [EC:3.1.-.-]	K04799
+Endonucleases, Exonucleases and Enzymes of DNA treatment	Ribonuclease HI/II/III	rnhA, RNASEH1	ribonuclease HI [EC:3.1.26.4]	K03469
+Endonucleases, Exonucleases and Enzymes of DNA treatment	Ribonuclease HI/II/III	rhnA-cobC	ribonuclease H / adenosylcobalamin/alpha-ribazole phosphatase [EC:3.1.26.4 3.1.3.73]	K22316
+Endonucleases, Exonucleases and Enzymes of DNA treatment	Ribonuclease HI/II/III	rnhB	ribonuclease HII [EC:3.1.26.4]	K03470
+Endonucleases, Exonucleases and Enzymes of DNA treatment	Ribonuclease HI/II/III	rnhC	ribonuclease HIII [EC:3.1.26.4]	K03471
+Endonucleases, Exonucleases and Enzymes of DNA treatment	Ribonuclease HI/II/III	RNASEH2A	ribonuclease H2 subunit A [EC:3.1.26.4]	K10743
+Endonucleases, Exonucleases and Enzymes of DNA treatment	Ribonuclease HI/II/III	RNASEH2B	ribonuclease H2 subunit B	K10744
+Endonucleases, Exonucleases and Enzymes of DNA treatment	Ribonuclease HI/II/III	RNASEH2C	ribonuclease H2 subunit C	K10745
+Endonucleases, Exonucleases and Enzymes of DNA treatment	Others	E3.1.11.2, xthA	exodeoxyribonuclease III [EC:3.1.11.2]	K01142
+Endonucleases, Exonucleases and Enzymes of DNA treatment	Others	nfo	deoxyribonuclease IV [EC:3.1.21.2]	K01151
+Glycosylases and Base Excision Repair (BER)	A/G-specific adenine glycosylase	mutY	A/G-specific adenine glycosylase [EC:3.2.2.31]	K03575
+Glycosylases and Base Excision Repair (BER)	DNA-3-methyladenine glycosylases	alkA	DNA-3-methyladenine glycosylase II [EC:3.2.2.21]	K01247
+Glycosylases and Base Excision Repair (BER)	DNA-3-methyladenine glycosylases	ada-alkA	AraC family transcriptional regulator, regulatory protein of adaptative response / DNA-3-methyladenine glycosylase II [EC:3.2.2.21]	K13529
+Glycosylases and Base Excision Repair (BER)	DNA-3-methyladenine glycosylases	tag	DNA-3-methyladenine glycosylase I [EC:3.2.2.20]	K01246
+Glycosylases and Base Excision Repair (BER)	DNA-3-methyladenine glycosylases	MPG	DNA-3-methyladenine glycosylase [EC:3.2.2.21]	K03652
+Glycosylases and Base Excision Repair (BER)	Endonuclease VIII	nei	endonuclease VIII [EC:3.2.2.- 4.2.99.18]	K05522
+Glycosylases and Base Excision Repair (BER)	Endonuclease VIII	NTH	endonuclease III [EC:4.2.99.18]	K10773
+Glycosylases and Base Excision Repair (BER)	Endonuclease VIII	NEIL1	endonuclease VIII-like 1 [EC:3.2.2.- 4.2.99.18]	K10567
+Glycosylases and Base Excision Repair (BER)	Endonuclease VIII	NEIL2	endonuclease VIII-like 2 [EC:3.2.2.- 4.2.99.18]	K10568
+Glycosylases and Base Excision Repair (BER)	Endonuclease VIII	NEIL3	endonuclease VIII-like 3	K10569
+Glycosylases and Base Excision Repair (BER)	Formamidopyrimidine-DNA glycosylase	mutM, fpg	formamidopyrimidine-DNA glycosylase [EC:3.2.2.23 4.2.99.18]	K10563
+Glycosylases and Base Excision Repair (BER)	Methyl-CpG-binding domain protein 4	MBD4	methyl-CpG-binding domain protein 4 [EC:3.2.2.-]	K10801
+Glycosylases and Base Excision Repair (BER)	Thymine-DNA glycosylase	TDG	thymine-DNA glycosylase [EC:3.2.2.29]	K20813
+Glycosylases and Base Excision Repair (BER)	Uracil-DNA glycosylases	mug	double-stranded uracil-DNA glycosylase [EC:3.2.2.28]	K03649
+Glycosylases and Base Excision Repair (BER)	Uracil-DNA glycosylases	udg	uracil-DNA glycosylase [EC:3.2.2.27]	K21929
+Glycosylases and Base Excision Repair (BER)	Uracil-DNA glycosylases	UNG, UDG	uracil-DNA glycosylase [EC:3.2.2.27]	K03648
+Glycosylases and Base Excision Repair (BER)	Uracil-DNA glycosylases	SMUG1	single-strand selective monofunctional uracil DNA glycosylase [EC:3.2.2.-]	K10800
+Glycosylases and Base Excision Repair (BER)	Others	OGG1	N-glycosylase/DNA lyase [EC:3.2.2.- 4.2.99.18]	K03660
+Helicases et Factors of replication	ATP-dependent DNA helicase UvrD/PcrA	uvrD, pcrA	ATP-dependent DNA helicase UvrD/PcrA [EC:5.6.2.4]	K03657
+Helicases et Factors of replication	DNA replication ATP-dependent helicase/nuclease Dna2	DNA2	DNA replication ATP-dependent helicase/nuclease Dna2 [EC:5.6.2.3 3.1.-.-]	K10742
+Helicases et Factors of replication	Replicative DNA helicase	dnaB	replicative DNA helicase [EC:5.6.2.3]	K02314
+Helicases et Factors of replication	Replicative DNA helicase	mcm	replicative DNA helicase Mcm [EC:5.6.2.3]	K10726
+Helicases et Factors of replication	Replicative DNA helicase	MCM2	DNA replication licensing factor MCM2 [EC:5.6.2.3]	K02540
+Helicases et Factors of replication	Replicative DNA helicase	MCM3	DNA replication licensing factor MCM3 [EC:5.6.2.3]	K02541
+Helicases et Factors of replication	Replicative DNA helicase	MCM4, CDC54	DNA replication licensing factor MCM4 [EC:5.6.2.3]	K02212
+Helicases et Factors of replication	Replicative DNA helicase	MCM5, CDC46	DNA replication licensing factor MCM5 [EC:5.6.2.3]	K02209
+Helicases et Factors of replication	Replicative DNA helicase	MCM6	DNA replication licensing factor MCM6 [EC:5.6.2.3]	K02542
+Helicases et Factors of replication	Replicative DNA helicase	MCM7, CDC47	DNA replication licensing factor MCM7 [EC:5.6.2.3]	K02210
+Helicases et Factors of replication	Transcription-repair coupling factor	mfd	transcription-repair coupling factor (superfamily II helicase) [EC:5.6.2.4]	K03723
+Accessory factors of replication	Replication factor A	RFA1, RPA1, rpa	replication factor A1	K07466
+Accessory factors of replication	Replication factor A	RFA2, RPA2	replication factor A2	K10739
+Accessory factors of replication	Replication factor A	RPA3	replication factor A3	K10740
+Accessory factors of replication	Replication factor A	RPA4	replication factor A4	K10741
+Accessory factors of replication	Replication factor C	rfcL	replication factor C large subunit	K04800
+Accessory factors of replication	Replication factor C	rfcS	replication factor C small subunit	K04801
+Accessory factors of replication	Replication factor C	RFC1	replication factor C subunit 1	K10754
+Accessory factors of replication	Replication factor C	RFC2_4	replication factor C subunit 2/4	K10755
+Accessory factors of replication	Replication factor C	RFC3_5	replication factor C subunit 3/5	K10756
+Accessory factors of replication	Proliferating cell nuclear antigen	PCNA	proliferating cell nuclear antigen	K04802
+Primases	DNA primase	dnaG	DNA primase [EC:2.7.7.101]	K02316
+Primases	DNA primase large subunit	priL, pri2, priB	DNA primase large subunit	K18882
+Primases	DNA primase large subunit	PRI2	DNA primase large subunit	K02685
+Primases	DNA primase small subunit	priS, pri1, priA	DNA primase small subunit [EC:2.7.7.102]	K02683
+Primases	DNA primase small subunit	PRI1	DNA primase small subunit [EC:2.7.7.102]	K02684
+Ligases	DNA ligase	E6.5.1.2, ligA, ligB	DNA ligase (NAD+) [EC:6.5.1.2]	K01972
+Ligases	DNA ligase 1	LIG1	DNA ligase 1 [EC:6.5.1.1 6.5.1.6 6.5.1.7]	K10747
+Ligases	DNA ligase 3	LIG3	DNA ligase 3 [EC:6.5.1.1]	K10776
+Mismatch Repair (MMR)	DNA mismatch repair proteins	mutS	DNA mismatch repair protein MutS	K03555
+Mismatch Repair (MMR)	DNA mismatch repair proteins	mutS2	DNA mismatch repair protein MutS2	K07456
+Mismatch Repair (MMR)	DNA mismatch repair proteins	mutL	DNA mismatch repair protein MutL	K03572
+Mismatch Repair (MMR)	DNA mismatch repair proteins	mutH	DNA mismatch repair protein MutH	K03573
+Mismatch Repair (MMR)	Others	PMS2	DNA mismatch repair protein PMS2	K10858
+Mismatch Repair (MMR)	Others	MLH1	DNA mismatch repair protein MLH1	K08734
+Mismatch Repair (MMR)	Others	MSH6	DNA mismatch repair protein MSH6	K08737
+Mismatch Repair (MMR)	Others	MSH2	DNA mismatch repair protein MSH2	K08735
+Mismatch Repair (MMR)	Others	MSH3	DNA mismatch repair protein MSH3	K08736
+Mismatch Repair (MMR)	Others	MLH3	DNA mismatch repair protein MLH3	K08739
+Nucleotide Excision Repair (NER)	Cyclin-dependent kinase 7 and associated factors	CDK7	cyclin-dependent kinase 7 [EC:2.7.11.22 2.7.11.23]	K02202
+Nucleotide Excision Repair (NER)	Cyclin-dependent kinase 7 and associated factors	MNAT1	CDK-activating kinase assembly factor MAT1	K10842
+Nucleotide Excision Repair (NER)	Cyclin-dependent kinase 7 and associated factors	CCNH	cyclin H	K06634
+Nucleotide Excision Repair (NER)	DNA damage-binding proteins	DDB1	DNA damage-binding protein 1	K10610
+Nucleotide Excision Repair (NER)	DNA damage-binding proteins	DDB2	DNA damage-binding protein 2	K10140
+Nucleotide Excision Repair (NER)	DNA excision repair proteins	ERCC8, CKN1, CSA	DNA excision repair protein ERCC-8	K10570
+Nucleotide Excision Repair (NER)	DNA excision repair proteins	ERCC6, CSB, RAD26	DNA excision repair protein ERCC-6	K10841
+Nucleotide Excision Repair (NER)	Excinuclease ABC subunits	uvrA	excinuclease ABC subunit A	K03701
+Nucleotide Excision Repair (NER)	Excinuclease ABC subunits	uvrB	excinuclease ABC subunit B	K03702
+Nucleotide Excision Repair (NER)	Excinuclease ABC subunits	uvrC	excinuclease ABC subunit C	K03703
+Nucleotide Excision Repair (NER)	Excinuclease ABC subunits	ERCC3, XPB	DNA excision repair protein ERCC-3 [EC:5.6.2.4]	K10843
+Nucleotide Excision Repair (NER)	Excinuclease ABC subunits	ERCC2, XPD	DNA excision repair protein ERCC-2 [EC:5.6.2.3]	K10844
+Nucleotide Excision Repair (NER)	Excinuclease ABC subunits	ERCC5, XPG, RAD2	DNA excision repair protein ERCC-5	K10846
+Nucleotide Excision Repair (NER)	Excinuclease ABC subunits	ERCC4, XPF	DNA excision repair protein ERCC-4 [EC:3.1.-.-]	K10848
+Nucleotide Excision Repair (NER)	Excinuclease ABC subunits	ERCC1	DNA excision repair protein ERCC-1	K10849
+Nucleotide Excision Repair (NER)	Homologous recombination	recF	DNA replication and repair protein RecF	K03629
+Nucleotide Excision Repair (NER)	Homologous recombination	recO	DNA repair protein RecO (recombination protein O)	K03584
+Nucleotide Excision Repair (NER)	Homologous recombination	recR	recombination protein RecR	K06187
+Nucleotide Excision Repair (NER)	Homologous recombination	recA	recombination protein RecA	K03553
+Nucleotide Excision Repair (NER)	Homologous recombination	ruvA	holliday junction DNA helicase RuvA [EC:5.6.2.4]	K03550
+Nucleotide Excision Repair (NER)	Homologous recombination	ruvB	holliday junction DNA helicase RuvB [EC:5.6.2.4]	K03551
+Nucleotide Excision Repair (NER)	Homologous recombination	ruvC	crossover junction endodeoxyribonuclease RuvC [EC:3.1.21.10]	K01159
+Nucleotide Excision Repair (NER)	Homologous recombination	recG	ATP-dependent DNA helicase RecG [EC:5.6.2.4]	K03655
+Nucleotide Excision Repair (NER)	Homologous recombination	recB	exodeoxyribonuclease V beta subunit [EC:3.1.11.5]	K03582
+Nucleotide Excision Repair (NER)	Homologous recombination	recC	exodeoxyribonuclease V gamma subunit [EC:3.1.11.5]	K03583
+Nucleotide Excision Repair (NER)	Homologous recombination	recD	exodeoxyribonuclease V alpha subunit [EC:3.1.11.5]	K03581
+Nucleotide Excision Repair (NER)	Homologous recombination	priA	primosomal protein N' (replication factor Y) (superfamily II helicase) [EC:5.6.2.4]	K04066
+Nucleotide Excision Repair (NER)	Homologous recombination	priB	primosomal replication protein N	K02686
+Nucleotide Excision Repair (NER)	Homologous recombination	priC	primosomal replication protein N''	K04067
+Nucleotide Excision Repair (NER)	TFIIH complex subunits	TTDA, GTF2H5, TFB5	TFIIH basal transcription factor complex TTD-A subunit	K10845
+Nucleotide Excision Repair (NER)	TFIIH complex subunits	TFIIH1, GTF2H1, TFB1	transcription initiation factor TFIIH subunit 1	K03141
+Nucleotide Excision Repair (NER)	TFIIH complex subunits	TFIIH2, GTF2H2, SSL1	transcription initiation factor TFIIH subunit 2	K03142
+Nucleotide Excision Repair (NER)	TFIIH complex subunits	TFIIH3, GTF2H3, TFB4	transcription initiation factor TFIIH subunit 3	K03143
+Nucleotide Excision Repair (NER)	TFIIH complex subunits	TFIIH4, GTF2H4, TFB2	transcription initiation factor TFIIH subunit 4	K03144
+Nucleotide Excision Repair (NER)	Xeroderma pigmentosum proteins	XPC	xeroderma pigmentosum group C-complementing protein	K10838
+Nucleotide Excision Repair (NER)	Xeroderma pigmentosum proteins	RAD23, HR23	UV excision repair protein RAD23	K10839
+Nucleotide Excision Repair (NER)	Xeroderma pigmentosum proteins	XPA	DNA-repair protein complementing XP-A cells	K10847
+Nucleotide Excision Repair (NER)	Homologous recombination	BLM, RECQL3, SGS1	bloom syndrome protein [EC:5.6.2.4]	K10901
+Nucleotide Excision Repair (NER)	Homologous recombination	TOP3	DNA topoisomerase III [EC:5.6.2.1]	K03165
+Nucleotide Excision Repair (NER)	Homologous recombination	MUS81	crossover junction endonuclease MUS81 [EC:3.1.22.-]	K08991
+Nucleotide Excision Repair (NER)	Homologous recombination	EME1, MMS4	crossover junction endonuclease EME1 [EC:3.1.22.-]	K10882
+Nucleotide Excision Repair (NER)	Junction of non homologous extremities	ku	DNA end-binding protein Ku	K10979
+Nucleotide Excision Repair (NER)	Junction of non homologous extremities	ligD	bifunctional non-homologous end joining protein LigD [EC:6.5.1.1]	K01971
+Nucleotide Excision Repair (NER)	Junction of non homologous extremities	XRCC6, KU70, G22P1	ATP-dependent DNA helicase 2 subunit 1	K10884
+Nucleotide Excision Repair (NER)	Junction of non homologous extremities	XRCC5, KU80, G22P2	ATP-dependent DNA helicase 2 subunit 2	K10885
+Nucleotide Excision Repair (NER)	Junction of non homologous extremities	DCLRE1C, ARTEMIS, SCIDA	DNA cross-link repair 1C protein [EC:3.1.-.-]	K10887
+Nucleotide Excision Repair (NER)	Junction of non homologous extremities	PRKDC	DNA-dependent protein kinase catalytic subunit [EC:2.7.11.1]	K06642
+Nucleotide Excision Repair (NER)	Junction of non homologous extremities	POLM	DNA polymerase mu [EC:2.7.7.7]	K03513
+Nucleotide Excision Repair (NER)	Junction of non homologous extremities	DNTT	DNA nucleotidylexotransferase [EC:2.7.7.31]	K00977
+Nucleotide Excision Repair (NER)	Junction of non homologous extremities	LIG4, DNL4	DNA ligase 4 [EC:6.5.1.1]	K10777
+Nucleotide Excision Repair (NER)	Others	dnaT	DNA replication protein DnaT	K02317
+Nucleotide Excision Repair (NER)	Others	RAD50	DNA repair protein RAD50 [EC:3.6.-.-]	K10866
+Nucleotide Excision Repair (NER)	Others	MRE11	double-strand break repair protein MRE11	K10865
+Nucleotide Excision Repair (NER)	Others	XRS2	DNA repair protein XRS2	K10868
+Nucleotide Excision Repair (NER)	Others	NBN, NBS1	nibrin	K10867
+Nucleotide Excision Repair (NER)	Others	ATM, TEL1	serine-protein kinase ATM [EC:2.7.11.1]	K04728
+Nucleotide Excision Repair (NER)	Others	BRCA1	breast cancer type 1 susceptibility protein [EC:2.3.2.27]	K10605
+Nucleotide Excision Repair (NER)	Others	BARD1	BRCA1-associated RING domain protein 1	K10683
+Nucleotide Excision Repair (NER)	Others	RBBP8, CTIP	DNA endonuclease RBBP8 [EC:3.1.-.-]	K20773
+Nucleotide Excision Repair (NER)	Others	BRIP1, BACH1, FANCJ	fanconi anemia group J protein [EC:5.6.2.3]	K15362
+Nucleotide Excision Repair (NER)	Others	TOPBP1	topoisomerase (DNA) II binding protein 1	K10728
+Nucleotide Excision Repair (NER)	Others	FAM175A, ABRA1	BRCA1-A complex subunit Abraxas	K20774
+Nucleotide Excision Repair (NER)	Others	UIMC1, RAP80	BRCA1-A complex subunit RAP80	K20775
+Nucleotide Excision Repair (NER)	Others	BABAM, NBA1, MERIT40	BRISC and BRCA1-A complex member 1	K20776
+Nucleotide Excision Repair (NER)	Others	BRE, BRCC45	BRCA1-A complex subunit BRE	K12173
+Nucleotide Excision Repair (NER)	Others	BRCC3, BRCC36	BRCA1/BRCA2-containing complex subunit 3 [EC:3.4.19.-]	K11864
+Nucleotide Excision Repair (NER)	Others	PALB2, FANCN	partner and localizer of BRCA2	K10897
+Nucleotide Excision Repair (NER)	Others	BRCA2, FANCD1	breast cancer 2 susceptibility protein	K08775
+Nucleotide Excision Repair (NER)	Others	SHFM1, DSS1, RPN15	26 proteasome complex subunit DSS1	K10881
+Nucleotide Excision Repair (NER)	Others	SYCP3	synaptonemal complex protein 3	K19528
+Nucleotide Excision Repair (NER)	Others	RAD55	DNA repair protein RAD55	K10957
+Nucleotide Excision Repair (NER)	Others	RAD57	DNA repair protein RAD57	K10958
+Nucleotide Excision Repair (NER)	Others	RAD51	DNA repair protein RAD51	K04482
+Nucleotide Excision Repair (NER)	Others	RAD52	DNA repair and recombination protein RAD52	K10873
+Nucleotide Excision Repair (NER)	Others	RAD51L1, RAD51B	RAD51-like protein 1	K10869
+Nucleotide Excision Repair (NER)	Others	RAD51L2, RAD51C	RAD51-like protein 2	K10870
+Nucleotide Excision Repair (NER)	Others	RAD51L3, RAD51D	RAD51-like protein 3	K10871
+Nucleotide Excision Repair (NER)	Others	RAD59	DNA repair protein RAD59	K10959
+Nucleotide Excision Repair (NER)	Others	RAD54L, RAD54	DNA repair and recombination protein RAD54 and RAD54-like protein [EC:5.6.2.-]	K10875
+Nucleotide Excision Repair (NER)	Others	RAD54B	DNA repair and recombination protein RAD54B [EC:5.6.2.-]	K10877
+Other DNA repair	DNA-repair protein	XRCC1	DNA-repair protein XRCC1	K10803
+Other DNA repair	DNA-repair protein	XRCC2	DNA-repair protein XRCC2	K10879
+Other DNA repair	DNA-repair protein	XRCC3	DNA-repair protein XRCC3	K10880
+Other DNA repair	DNA-repair protein	XRCC4	DNA-repair protein XRCC4	K10886
+Others	Centrin-2	CETN2	centrin-2	K10840
+Others	DNA adenine methylase	dam	DNA adenine methylase [EC:2.1.1.72]	K06223
+Others	DNA polymerase III subunit epsilon / ribonuclease HI	rnhA-dnaQ	ribonuclease HI / DNA polymerase III subunit epsilon [EC:3.1.26.4 2.7.7.7]	K14159
+Others	E3 ubiquitin-protein ligase RBX1, Cullin 4	RBX1, ROC1	E3 ubiquitin-protein ligase RBX1 [EC:2.3.2.32]	K03868
+Others	E3 ubiquitin-protein ligase RBX1, Cullin 4	CUL4	cullin 4	K10609
+Others	High mobility group protein B1	HMGB1	high mobility group protein B1	K10802
+Others	Poly(ADP-ribose) polymerases	PARP1	poly [ADP-ribose] polymerase 1 [EC:2.4.2.30]	K24070
+Others	Poly(ADP-ribose) polymerases	PARP2_3_4	poly [ADP-ribose] polymerase 2/3/4 [EC:2.4.2.30]	K10798
+Others	single-strand DNA-binding protein	ssb	single-strand DNA-binding protein	K03111
+Others	Others	NHEJ1, XLF	non-homologous end-joining factor 1	K10980
+Others	Others	POL4	DNA polymerase IV [EC:2.7.7.7]	K10981
+Others	Others	LIF1	ligase-interacting factor 1	K10982
+Others	Others	NEJ1, LIF2	non-homologous end-joining protein 1	K10983
