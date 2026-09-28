@@ -10,4 +10,4 @@ for genome in *.fna; do
 done
 ```
 
-The quantitative summary of all the IS families identified across the analyzed genomes is provided in the `IS_family_matrix.txt` file.
+The quantitative summary of all the IS families identified across the analyzed genomes is provided in the `IS_family_matrix.txt` file. Additional information is provided in a supplementary table associated with this study.
