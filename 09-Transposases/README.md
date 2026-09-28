@@ -9,3 +9,5 @@ for genome in *.fna; do
     isescan.py --seqfile "$genome" --output "results_$base"
 done
 ```
+
+The quantitative summary of all the IS families identified across the analyzed genomes is provided in the `IS_family_matrix.txt` file.
