@@ -4,6 +4,7 @@
 
 First, a `contigs database` was created for each genome using the `anvi-gen-contigs-database` command:
 ```
+####bash####
 # Loop through all .fasta files and create an anvi'o database (.db) for each genome
 for f in *.fasta; do
     base=$(basename "$f" .fasta)
@@ -15,6 +16,7 @@ done
 
 Then, the `contigs databases` were annotated with `KOfams` using the `anvi-run-kegg-kofams` command:
 ```
+####bash####
 # Copy the KEGG database into the working directory
 scp -r san:/databases/anvio_data/KEGG/ .
 # Loop through all .db files and annotate them with KEGG KOfams
@@ -28,6 +30,7 @@ done
 
 To characterize the metabolic potential encoded by each genome, KEGG-based metabolic pathways and modules were reconstructed using the `anvi-estimate-metabolism` command in anvi’o:
 ```
+####bash####
 # Define the output file
 output_file="FULL_v2_metabolism_results.txt"
 # Loop through all .db files and estimate metabolism
@@ -53,6 +56,7 @@ Below, we describe the procedure used to identify and quantify KO numbers associ
 
 The KOfam annotations of each genome were compared with the list of DNA repair-associated KO numbers provided in `DNArepair.txt`, and a summary matrix reporting the copy number of each KO in each genome was generated:
 ```
+####bash####
 # Load the DNA repair KO numbers into an array.
 mapfile -t knumbers < DNArepair.txt
 
