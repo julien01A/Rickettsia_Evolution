@@ -52,3 +52,66 @@ done
 
 Genomes were also screened for the presence and copy number of secretion systems and DNA repair systems by exporting functional annotations with anvi-export-functions and filtering for the corresponding KEGG orthologs (KOs).
 anvi-export-functions 
+
+Compare the annotations with the DNA repair KO list and create a summary file.
+
+```
+# For each database, export the functional annotations, extract unique KO numbers,
+# and check whether each DNA repair KO is present or absent.
+for db in *.db; do
+    base=$(basename "$db" .db)
+    anvi-export-functions -c "$db" -o "${base}_functions.txt"
+    cut -f 3 "${base}_functions.txt" | grep -E '^K[0-9]{5}$' | sort -u > "${base}_knums.txt"
+
+    echo "=== $base ==="
+
+    # Load the DNA repair KO numbers into an array.
+    mapfile -t knumbers < DNArepair.txt
+
+    for k in "${knumbers[@]}"; do
+        if grep -qw "$k" "${base}_knums.txt"; then
+            echo "$k: present"
+        else
+            echo "$k: absent"
+        fi
+    done
+    echo
+done
+
+# Load the DNA repair KO numbers into an array.
+mapfile -t knumbers < DNArepair.txt
+
+(
+# Create the header of the presence/absence matrix.
+echo -ne "Knumber"
+for db in *.db; do
+    base=$(basename "$db" .db)
+    echo -ne "\t$base"
+done
+echo
+
+# For each KO number, check its presence in each database and record 1 for present and 0 for absent.
+for k in "${knumbers[@]}"; do
+    echo -n "$k"
+    for db in *.db; do
+        base=$(basename "$db" .db)
+
+        # Create the KO number file if it does not already exist.
+        if [ ! -f "${base}_knums.txt" ]; then
+            anvi-export-functions -c "$db" -o "${base}_functions.txt"
+            cut -f 3 "${base}_functions.txt" | grep -E '^K[0-9]{5}$' | sort -u > "${base}_knums.txt"
+            rm "${base}_functions.txt"
+        fi
+
+        if grep -qw "$k" "${base}_knums.txt"; then
+            echo -ne "\t1"
+        else
+            echo -ne "\t0"
+        fi
+    done
+    echo
+done
+
+# Save the final presence/absence matrix.
+) > DNArepair_presence_matrix.txt
+```
