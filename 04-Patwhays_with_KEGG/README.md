@@ -45,67 +45,40 @@ done
 
 ### 2. Secretion systems and DNA repair systems 
 
-Genomes were also screened for the presence and copy number of specific genes by exporting functional annotations with anvi-export-functions and filtering for the corresponding KOs. We did it for the secretion system genes and the DNA repair systems. Pour ces deux ensembles, nous avons recherché les KO numbers d'intérets présents dans DNArepair.txt
+Genomes were also screened for the presence and copy number of specific genes by exporting functional annotations with anvi-export-functions and filtering for the corresponding KOs. We did it for the secretion system genes and the DNA repair systems. Pour ces deux ensembles, nous avons recherché les KO numbers d'intérets référencés dans les bases de données nommées Secretion.txt et DNArepair.txt (plus d'information de ces bases de données disponibles dans les version "details" de ces bases de données). Ces bases de données sont disponibles dans ce fichier GitHub. Ci-dessous, nous allons détaillé le protocole utilisé pour les DNA repair systems; la démarche est similaire pour les systèmes de sécrétion.
 
-Compare the annotations with the DNA repair KO list and create a summary file.
-
+Compare the annotations Kofam des génomes with the DNA repair KO list (DNArepair.txt) and create a summary file:
 ```
-# For each database, export the functional annotations, extract unique KO numbers,
-# and check whether each DNA repair KO is present or absent.
-for db in *.db; do
-    base=$(basename "$db" .db)
-    anvi-export-functions -c "$db" -o "${base}_functions.txt"
-    cut -f 3 "${base}_functions.txt" | grep -E '^K[0-9]{5}$' | sort -u > "${base}_knums.txt"
-
-    echo "=== $base ==="
-
-    # Load the DNA repair KO numbers into an array.
-    mapfile -t knumbers < DNArepair.txt
-
-    for k in "${knumbers[@]}"; do
-        if grep -qw "$k" "${base}_knums.txt"; then
-            echo "$k: present"
-        else
-            echo "$k: absent"
-        fi
-    done
-    echo
-done
-
 # Load the DNA repair KO numbers into an array.
 mapfile -t knumbers < DNArepair.txt
 
-(
-# Create the header of the presence/absence matrix.
-echo -ne "Knumber"
+# For each contigs database, export the functional annotations and extract all KO numbers.
 for db in *.db; do
     base=$(basename "$db" .db)
-    echo -ne "\t$base"
+    anvi-export-functions -c "$db" -o "${base}_functions.txt"
+    # Keep all KO numbers, including duplicated KOs.
+    cut -f 3 "${base}_functions.txt" | grep -E '^K[0-9]{5}$' > "${base}_knums.txt"
+    rm "${base}_functions.txt"
 done
-echo
 
-# For each KO number, check its presence in each database and record 1 for present and 0 for absent.
-for k in "${knumbers[@]}"; do
-    echo -n "$k"
+# Create the DNA repair KO copy-number matrix.
+(
+    # Create the header with one column per genome.
+    echo -ne "Knumber"
     for db in *.db; do
         base=$(basename "$db" .db)
-
-        # Create the KO number file if it does not already exist.
-        if [ ! -f "${base}_knums.txt" ]; then
-            anvi-export-functions -c "$db" -o "${base}_functions.txt"
-            cut -f 3 "${base}_functions.txt" | grep -E '^K[0-9]{5}$' | sort -u > "${base}_knums.txt"
-            rm "${base}_functions.txt"
-        fi
-
-        if grep -qw "$k" "${base}_knums.txt"; then
-            echo -ne "\t1"
-        else
-            echo -ne "\t0"
-        fi
+        echo -ne "\t$base"
     done
     echo
-done
-
-# Save the final presence/absence matrix.
-) > DNArepair_presence_matrix.txt
+    # Count the number of copies of each KO in each genome.
+    for k in "${knumbers[@]}"; do
+        echo -n "$k"
+        for db in *.db; do
+            base=$(basename "$db" .db)
+            count=$(grep -cw "$k" "${base}_knums.txt")
+            echo -ne "\t$count"
+        done
+        echo
+    done
+) > DNArepair_copy_number_matrix.txt
 ```
