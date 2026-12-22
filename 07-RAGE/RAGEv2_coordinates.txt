@@ -1,7 +1,6 @@
 RAGEname	RAGE_type	genomic_location	Acro	Genus	Phylogenetic_group	Host_category1	Host_category2	length	ori	start	end	coordinates	ori_360	coordinates_360	absolute_180
 REArgVesRick_1	RAGE	chrm	REArgVesRick	Rickettsia	SFG	Invertebrate	Hematophageous	1598666	1233311	917496	927250	922373	0	207,7071008	152,2928992
 REArgVesRick_2	RAGE_island	chrm	REArgVesRick	Rickettsia	SFG	Invertebrate	Hematophageous	1598666	1233311	565777	598818	582297,5	0	131,126264	131,126264
-REArgVesRick_3	RAGE_island	plasmid	REArgVesRick	Rickettsia	SFG	Invertebrate	Hematophageous	43186	10187	32755	38714	35734,5	0	297,8840365	62,11596351
 Rphi364D_1	RAGE_island	chrm	Rphi364D	Rickettsia	SFG	Invertebrate	Hematophageous	1287740	1	687901	707579	697740	0	195,0598723	164,9401277
 RpeaRustic_1	RAGE	chrm	RpeaRustic	Rickettsia	SFG	Invertebrate	Hematophageous	1288492	1	141176	148944	145060	0	40,52923883	40,52923883
 RmasMTU5_1	RAGE	chrm	RmasMTU5	Rickettsia	SFG	Invertebrate	Hematophageous	1360898	1	707773	762733	735253	0	194,4973686	165,5026314
