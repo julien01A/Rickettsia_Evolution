@@ -88,7 +88,7 @@ We then deeply explored each OrthoFinder-based putative prophage region by annot
 
 This workflow identifies bacterial defence systems using DefenseFinder, summarises their distribution across genomes, and investigates their associations with putative prophage abundance.
 
-## 2.1. Identification of defence systems
+### 2.1. Identification of defence systems
 
 Run DefenseFinder on all predicted proteomes (`.faa` files).
 
@@ -128,7 +128,7 @@ done
 echo "Results saved to $output"
 ```
 
-## 2.2. Statistical associations between defence systems and prophage abundance
+### 2.2. Statistical associations between defence systems and prophage abundance
 
 Spearman's rank correlations assess associations between the combined abundance of selected defence systems and predicted prophage abundance. Poisson generalized linear models (GLMs) assess the contribution of individual defence system categories.
 
