@@ -1,4 +1,4 @@
-# Mobilome innovation shapes ecological and pathogenic transitions in intracellular bacteria: The Rickettsia–Tisiphia radiation
+# Mobilome innovation shapes ecological and pathogenic transitions in intracellular bacteria: The *Rickettsia–Tisiphia* radiation
 Amoros et al.
 
 ## Overview
