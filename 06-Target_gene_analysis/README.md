@@ -6,7 +6,7 @@ To screen the *cif* genes, please consult this reference for the complete method
 
 Here is the command for OrthoFinder:
 
-```
+```bash
 ####bash####
 orthofinder -f ./genomes_faa/ -t 10 -S diamond
 
