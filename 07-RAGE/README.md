@@ -6,7 +6,7 @@ The RAGE content of each genome was assessed by comparing `.faa` and `.gbk` file
 
 Here is the command for OrthoFinder:
 
-```
+```bash
 ####bash####
 orthofinder -f ./genomes_faa/ -t 10 -S diamond
 
@@ -26,7 +26,7 @@ To fully assess the gene content and length of the described RAGE elements, we f
 
 The presence/absence matrix was encoded as follows using an in-house R script:
 
-```
+```r
 ####R####
 # librairies
 library(tidyverse)
@@ -52,8 +52,7 @@ df_long$RAGEname <- factor(df_long$RAGEname, levels = setdiff(row_order, exclude
 df_long$Gene <- factor(df_long$Gene, levels = gene_order)   # ← obligatoire pour garder l'ordre
 # Setup the colors
 gene_colors <- c("Integrase5"="red", "Integrase3"="red",
-  "Phage_like"="white","LRR"="white","TATm"="white","Phage_likem"="white","ANK"="white","cif"="white","mystery protein"="white","MFS transporter"="white",
-   "TraA"="darkgreen","TraL"="darkgreen","TraE"="darkgreen","TraK"="darkgreen","TraB"="darkgreen","TraV"="darkgreen","TraC"="darkgreen","TraW"="darkgreen","TraU"="darkgreen","TrbC"="darkgreen","TraN"="darkgreen","TraF"="darkgreen",
+  "Phage_like"="white","LRR"="white","TATm"="white","Phage_likem"="white","ANK"="white","cif"="white","mystery protein"="white","MFS transporter"="white", "TraA"="darkgreen","TraL"="darkgreen","TraE"="darkgreen","TraK"="darkgreen","TraB"="darkgreen","TraV"="darkgreen","TraC"="darkgreen","TraW"="darkgreen","TraU"="darkgreen","TrbC"="darkgreen","TraN"="darkgreen","TraF"="darkgreen",
    "TraH"="darkgreen","TraG"="darkgreen","TraD"="darkgreen",
   "TraAI"="lightgreen","TraDti"="lightgreen",
   "TPRm"="orange","SpoT_synthase"="orange","SpoT_hydrolase"="orange","HisKinase"="orange","Dna_methyl"="orange","DnaI"="orange","TPR"="orange")
@@ -84,7 +83,12 @@ p_matrix + p_length + plot_layout(widths = c(5, 1))
 
 For circular chromosomes and/or plasmids, we performed a standardized and centered analysis of the genomic location of each RAGE and RAGE-like island by examining their positions relative to the origin of replication of the bacterial chromosome and/or plasmid. For each genome, the coordinates of RAGE and RAGE-like islands were retrieved, and the origin of replication was determined using `Ori-Finder #version-feb2026` (Dong et al. (2022), <https://doi.org/10.1016/j.gpb.2022.10.002>, <https://tubic.org/Ori-Finder2022>) for chromosome and `OriV-Finder #version-feb2026` (Li & Gao (2025), <https://doi.org/10.1093/nar/gkaf341>, <https://tubic.org/OriV-Finder/>) for plasmid(s). The linear genomic coordinates were transformed into angular values to allow comparison across genomes and/or plasmids of different lengths. Positions were expressed as degrees on a 0–360° scale, where 0° corresponds to the origin of replication.
 
-```
+The angular position of each RAGE or RAGE-like island (θ, in degree) was calculated using the following equation:
+$$
+\theta = \frac{(R-S+N)\bmod N}{N}\times 360
+$$
+
+```xlsx
 ####xlsx####
 Angle =((MOD(R-S+N;N))/N)*360
 
@@ -97,7 +101,7 @@ The synthesis of the data is presented in the `RAGEv2_coordinates.txt` file atta
 
 Normalized positions of RAGEs and RAGE-like islands relative to the origin of replication were represented and analyzed independently for chromosomes and plasmids. The following script was used for the graphical representation:
 
-```
+```r
 ####R####
 # librairies
 library(tidyverse)
@@ -159,7 +163,7 @@ draw_circle_plot(coords_segments)
 
 We then statistically measure whether RAGEs and RAGE-like islands preferentially localize opposite the origin of replication (ori) on chromosomes or plasmids. To this end, we retrieved the normalized position of each RAGE or RAGE-like island (0–360 degrees) and converted it to a single dimension (absolute value relative to 180 degrees). The command used is as follows:
 
-```
+```xlsx
 ####xlsx####
 Absolute_180 = 180-ABS(A-180)
 
@@ -168,7 +172,7 @@ Absolute_180 = 180-ABS(A-180)
 
 Once this information was collected, we performed a one-sided Student’s t-test to assess whether, on average, the positions of RAGEs and RAGE-like islands tended to be located in the region of the genome opposite the origin of replication—that is, greater than 90 degrees (absolute value) on a normalized circular scale. The scripts used for graphical visualization and statistical testing of RAGEs and RAGE-like islands on chromosomes and plasmids are provided here:
 
-```
+```r
 ####R####
 # librairy
 library(tidyverse)
@@ -211,7 +215,7 @@ For this analysis, RAGE-like islands were removed. ANIs were calculated on "true
 
 Two new curated, gap-free alignments were generated for the Mantel test: (i) the `RAGE alignment` (419 amino acids) obtained by concatenating *traE*, *traK*, and *traU* genes for each RAGE, and (ii) the `Bacterial core alignment` (120,029 amino acids) obtained by concatenating 455 shared single-copy orthologous genes identified with `Orthofinder` (see section 03 of this GitHub) and including *Rickettsia* and *Tisiphia* genomes (without outgroups). The same label names were used in both alignments. Each RAGE label corresponds exactly to the matching bacterial concatenated core single-gene entry. For genomes containing multiple RAGEs, the corresponding bacterial concatenated core sequence was duplicated as many times as necessary to ensure a strict one-to-one correspondence between entries in the two alignments. Using these two alignments, we computed two pairwise distance matrices (AAI) based on the Hamming dissimilarity algorithm implemented in `UGENE`: (i) RAGE_distance.txt and (ii) Bacteria_distance.txt, deposited in this GitHub repository. These matrices were then used as input for the following script:
 
-```
+```r
 ####R####
 # load the libraries
 library(vegan)
@@ -252,7 +256,7 @@ Number of permutations: 9999
 
 Then, we calculated ML phylogenetic trees with the two alignment files using `raxml-ng` (see section 03 of this GitHub), and models JTT+G4 for RAGEs and JTT+I+G4 for Bacteria core single genes. The newick files obtained were deposited in this GitHub repository under the name "RAGE_tree.nwk" and "Bacteria_tree.nwk", and then used for an additionnal Mantel test based on branch lengths:
 
-```
+```r
 ####R####
 # load the libraries
 library(vegan)
