@@ -3,7 +3,7 @@
 `KEGG` (<https://www.kegg.jp/kegg/>; Kanehisa et al. 2024, <https://doi.org/10.1093/nar/gkae909>) is a database resource for the representation and analysis of biological systems. In this study, metabolic pathways, secretion systems, and DNA repair systems were assessed by predicting **KEGG Orthology (KO)** numbers in the analyzed genomes. All genomes were functionally annotated based on the KEGG database using `anvi’o` (v8) (<https://anvio.org/>, Eren et al. 2021, <https://doi.org/10.1038/s41564-020-00834-3>).
 
 First, a `contigs database` was created for each genome using the `anvi-gen-contigs-database` command:
-```
+```bash
 ####bash####
 # Loop through all .fasta files and create an anvi'o database (.db) for each genome
 for f in *.fasta; do
@@ -15,7 +15,7 @@ done
 ```
 
 Then, the `contigs databases` were annotated with `KOfams` using the `anvi-run-kegg-kofams` command:
-```
+```bash
 ####bash####
 # Copy the KEGG database into the working directory
 scp -r san:/databases/anvio_data/KEGG/ .
@@ -29,7 +29,7 @@ done
 ### 1. Metabolic pathways
 
 To characterize the metabolic potential encoded by each genome, KEGG-based metabolic pathways and modules were reconstructed using the `anvi-estimate-metabolism` command in anvi’o:
-```
+```bash
 ####bash####
 # Define the output file
 output_file="FULL_v2_metabolism_results.txt"
@@ -55,7 +55,7 @@ Genomes were also screened for the presence and copy number of specific genes by
 Below, we describe the procedure used to identify and quantify KO numbers associated with DNA repair systems. The same procedure was applied to secretion systems.
 
 The KOfam annotations of each genome were compared with the list of DNA repair-associated KO numbers provided in `DNArepair.txt`, and a summary matrix reporting the copy number of each KO in each genome was generated:
-```
+```bash
 ####bash####
 # Load the DNA repair KO numbers into an array.
 mapfile -t knumbers < DNArepair.txt
