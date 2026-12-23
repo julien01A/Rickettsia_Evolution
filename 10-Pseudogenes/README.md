@@ -14,8 +14,7 @@ done
 ```
 
 PseudoFinder was then run independently for each genome using the `pseudofinder.py` command:
-```
-####bash####
+```bash
 # Create the final summary table and define its column names.
 FINAL_OUT="summary_all_genomes.tsv"
 echo -e "Genome\tPseudogenes_total\tIntact_genes\tTotal_genes\tPercent_pseudogenes\tCoding_functional_bp\tPseudogene_bp\tIntergenic_bp" > "$FINAL_OUT"
@@ -59,4 +58,4 @@ done
 echo "Done -> $FINAL_OUT"
 ```
 
-Information for each genome is provided in a supplementary table available online and associated with this study.
+Information for each genome is provided in a `Supplementary Data 3` available online and associated with this study.
