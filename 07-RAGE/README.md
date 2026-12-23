@@ -84,6 +84,7 @@ p_matrix + p_length + plot_layout(widths = c(5, 1))
 For circular chromosomes and/or plasmids, we performed a standardized and centered analysis of the genomic location of each RAGE and RAGE-like island by examining their positions relative to the origin of replication of the bacterial chromosome and/or plasmid. For each genome, the coordinates of RAGE and RAGE-like islands were retrieved, and the origin of replication was determined using `Ori-Finder #version-feb2026` (Dong et al. (2022), <https://doi.org/10.1016/j.gpb.2022.10.002>, <https://tubic.org/Ori-Finder2022>) for chromosome and `OriV-Finder #version-feb2026` (Li & Gao (2025), <https://doi.org/10.1093/nar/gkaf341>, <https://tubic.org/OriV-Finder/>) for plasmid(s). The linear genomic coordinates were transformed into angular values to allow comparison across genomes and/or plasmids of different lengths. Positions were expressed as degrees on a 0–360° scale, where 0° corresponds to the origin of replication.
 
 The angular position of each RAGE or RAGE-like island (θ, in degree) was calculated using the following equation:
+
 $$
 \theta = \frac{(R-S+N)\bmod N}{N}\times 360
 $$
