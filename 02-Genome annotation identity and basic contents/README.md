@@ -51,7 +51,7 @@ ls ./*.fna > Rick_genomes_list.txt
 fastANI --ql Rick_genomes_list.txt --rl Rick_genomes_list.txt -o Rick_genomes_result_ani.txt -t 15
 ```
 
-Then, we only keep genome comparison with ANI ≥ 95%:
+Then, we only keep genome comparison with ANI≥95%:
 
 ```
 #### bash ####
@@ -89,11 +89,11 @@ wait
 # with faa_dir/ a repository containing all the .faa genome files to analyze
 ```
 
-Then, we only keep genome comparison with AAI > 65%:
+Then, we only keep genome comparison with AAI>65%:
 
 ```
 #### bash ####
 awk -F'\t' 'NR==1 || $3 > 65' aai_enveomics_results.tsv > aai_enveomics_results_AAIgt65.tsv
 ```
 
-The Fruchterman–Reingold networks for ANI>95% and AAI>65% were then represented with `Gephi v.0.10` (<https://gephi.org/>).
+The Fruchterman–Reingold networks for ANI≥95% and AAI>65% were then represented with `Gephi v.0.10` (<https://gephi.org/>).
