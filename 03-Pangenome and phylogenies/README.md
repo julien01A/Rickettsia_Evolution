@@ -6,7 +6,7 @@ All the phylogenetic trees generated in this study were calculated using the `Ma
 
 Then, for each ALIGNMENT.fa files, substitution models were evaluated using `modeltest v0.1.7` (Darriba et al. (2019), <https://doi.org/10.1093/molbev/msz189>, <https://github.com/ddarriba/modeltest>) to determine the most appropriate ML substitution model (based on the AICc criterion), followed by phylogenetic tree construction with `raxml-ng v1.1.0` (Kozlov et al. (2019) <https://doi.org/10.1093/bioinformatics/btz305>, <https://github.com/amkozlov/raxml-ng>):
 
-```
+```bash
 ####bash####
 # predict the best ML model
 modeltest-ng -i ALIGNMENT.fa -p 12 -T raxml -d aa # for example: FLU+G4
@@ -18,14 +18,13 @@ raxml-ng --support --tree Your_Tree-raxmlng.raxml.bestTree --bs-trees 1000 --pre
 
 Finally, the phylogenetic tree was visualized and adapted using `figtree` (<https://github.com/rambaut/figtree/>) and `MEGA11` (<https://megasoftware.net/>)
 
+### 1.2. Whole genome phylogenies
 
-#### Whole genome phylogenies
-
-For the whole genome phylogenies, the methodology used is very similar to that described for basic phylogenies, but it requires a few additional steps upstream for the preparation of the `ALIGNMENT.fa` file.
+For the whole genome phylogenies (or phylogenomies), the methodology used is very similar to that described for basic phylogenies, but it requires a few additional steps upstream for the preparation of the `ALIGNMENT.fa` file.
 
 First, single-copy orthologs (SCOs) were identified using `OrthoFinder v2.5.4` (Emms and Kelly (2019), <https://doi.org/10.1186/s13059-019-1832-y>, <https://github.com/davidemms/OrthoFinder>):
 
-```
+```bash
 ####bash####
 orthofinder -f ./OrthoFinder_genomes/ -t 10 -S diamond 
 # with `OrthoFinder_genomes` a directory containing corresponding `.faa` files obtained from Prokka. 
@@ -33,7 +32,7 @@ orthofinder -f ./OrthoFinder_genomes/ -t 10 -S diamond
 
 For each SCO, sequences were individually aligned using `MAFFT`:
 
-```
+```bash
 ####bash####
 for file in Single_Copy_Orthologue_Sequences/*
 do mafft "$file" > "${file%.fa}_align.fasta"
@@ -42,7 +41,7 @@ done
 
 For each SCO, ambigious hypervariable regions were removed using `trimAl v1.4.1` (Capella-Gutiérrez et al. (2009), <https://doi.org/10.1093/bioinformatics/btp348>, <https://github.com/inab/trimal>). Then, all SCO sequences were concatenated using `seqkit v2.1.0` (Shen et al. (2024), <https://doi.org/10.1002/imt2.191>, <https://github.com/shenwei356/seqkit)>) in a single file:
 
-```
+```bash
 ####bash####
 mkdir Single_Copy_Orthologue_Sequences_trimal
 cp ./Single_Copy_Orthologue_Sequences/*_align.fasta ./Single_Copy_Orthologue_Sequences_trimal/
@@ -62,4 +61,7 @@ cp ./Single_Copy_Orthologue_Sequences_trimal/*_rename.fasta ./Single_Copy_Orthol
 seqkit concat ./Single_Copy_Orthologue_Sequences_AMAS/*.fasta > ALIGNMENT.fa
 ```
 
-The final file produced is used as ALIGNMENT.fa, which is submitted to `modeltest` and `raxml-ng` like the basic phylogenies (see above). 
+The final file produced is used as ALIGNMENT.fa, which is submitted to `modeltest` and `raxml-ng` like the basic phylogenies (see above, section 1.1). 
+
+## 2. Pangenome analyse
+
