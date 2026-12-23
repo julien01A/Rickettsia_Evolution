@@ -1,7 +1,8 @@
 # Identification and quantification of insertion sequence (IS)-associated transposases
 
 IS were identified in the .fna genome files using `ISEScan` (v1.7.2.3) (Xie & Tang, 2017; <https://doi.org/10.1093/bioinformatics/btx433>; <https://github.com/xiezhq/ISEScan>) with the `isescan.py` command:
-```
+
+```bash
 ####bash####
 # Loop through all .fna genome files to identify IS
 for genome in *.fna; do
