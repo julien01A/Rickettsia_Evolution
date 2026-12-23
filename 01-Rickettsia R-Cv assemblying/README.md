@@ -4,9 +4,7 @@
 
 Genome sequencing depth was estimated by mapping Oxford Nanopore reads (SRA accession: `ERR15747838`; <https://www.ncbi.nlm.nih.gov/Traces/?view=run_browser&acc=ERR15747838&display=metadata>) against the assembled *Rickettsia* R-Cv genome using `Minimap2 (v.2.24)` (Li, 2018, <https://doi.org/10.1093/bioinformatics/bty191>, <https://github.com/lh3/minimap2>) and `samtools (v.1.9)` (<https://github.com/samtools/samtools>).
 
-### 2.1. Read mapping
-
-Nanopore reads were aligned against the reference genome `R-Cv.fna`. Unmapped reads, secondary and supplementary alignments, and alignments with a mapping quality below 20 were excluded.
+Nanopore reads were aligned against the reference genome `R-Cv.fna`:
 
 ```bash
 ####bash####
@@ -25,9 +23,7 @@ samtools index "${PREFIX}.sorted.bam"
 samtools flagstat "${PREFIX}.sorted.bam" > "${PREFIX}.flagstat.txt"
 ```
 
-### 2.2. Mean genome coverage
-
-Mean sequencing depth was calculated across all nucleotide positions, including uncovered positions (-aa).
+Overall mean sequencing depth was calculated:
 
 ```bash
 ####bash####
@@ -37,14 +33,11 @@ samtools depth -aa "${PREFIX}.sorted.bam" | awk '{sum += $3} END {if (NR > 0) pr
 Mean coverage: 100.9 x
 ```
 
-### 2.3. Mean coverage per contig
-
-Mean sequencing depth was calculated independently for each contig by dividing the cumulative read depth by the contig length.
+Then, mean sequencing depth was calculated independently for each contig:
 
 ```bash
 ####bash####
-samtools depth -aa "${PREFIX}.sorted.bam" | \
-awk 'BEGIN {OFS="\t"; print "Contig","Length","Mean_depth"} {sum[$1]+=$3; len[$1]++}
+samtools depth -aa "${PREFIX}.sorted.bam" | awk 'BEGIN {OFS="\t"; print "Contig","Length","Mean_depth"} {sum[$1]+=$3; len[$1]++}
 END {for(c in sum) print c,len[c],sum[c]/len[c]}' > coverage_per_contig.tsv
 ```
 ```
