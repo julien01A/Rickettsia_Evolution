@@ -20,7 +20,7 @@ PseudoFinder was then run independently for each genome using the `pseudofinder.
 FINAL_OUT="summary_all_genomes.tsv"
 echo -e "Genome\tPseudogenes_total\tIntact_genes\tTotal_genes\tPercent_pseudogenes\tCoding_functional_bp\tPseudogene_bp\tIntergenic_bp" > "$FINAL_OUT"
 
-# Process each corrected GenBank file independently.
+# Process each GenBank file .gbk independently.
 for GBK in gbk_fixed/*.gbk; do
     # Extract the genome name and define the prefix for PseudoFinder output files
     NAME=$(basename "$GBK" .gbk)
