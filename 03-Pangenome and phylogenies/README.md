@@ -91,20 +91,11 @@ The `Orthogroups_binary.txt` and `metadata.txt` files, available in this GitHub 
 
 ```r
 ####R####
-df <- read.delim("Orthogroups_binary.txt", stringsAsFactors = FALSE, check.names = FALSE)
-rownames(df) <- df$Orthogroup
-df$Orthogroup <- NULL
-df[] <- lapply(df, as.integer)
-colnames(df) <- trimws(colnames(df))
-df <- as.matrix(df)
-stopifnot(all(df %in% c(0, 1)))
+mat <- read.delim("~/Orthogroups_binary.txt", stringsAsFactors = FALSE)
+dim(mat)
+mat[1:5, 1:5]
 
-metadata <- read.delim("metadata.txt", stringsAsFactors = FALSE)
-metadata$Acro <- trimws(metadata$Acro)
-stopifnot(!anyDuplicated(metadata$Acro))
-stopifnot(all(colnames(df) %in% metadata$Acro))
-metadata <- metadata[match(colnames(df), metadata$Acro),,drop = FALSE]
-stopifnot(identical(colnames(df), metadata$Acro))
+metadata <- read.delim("~/metadata.txt", stringsAsFactors = FALSE)
 ```
 
 ### 2.2. Heatmap of orthogroups
@@ -113,53 +104,69 @@ Orthogroup were ranked depending on their degree of prevalence: (i) "core" for t
 
 ```r
 ####R####
-mat <- df
-mat <- mat[rowSums(mat) > 0, , drop = FALSE]
+# Calculate orthogroup frequencies and assign pangenome categories
 n_genomes <- ncol(mat)
 freq <- rowSums(mat)
-prevalence <- freq / n_genomes
-category <- ifelse(freq == n_genomes, "Core", ifelse(prevalence >= 0.95, "Soft_core", ifelse(freq == 1, "Unique", "Accessory")))
-category <- factor(category, levels = c("Core","Soft_core","Accessory","Unique"))
-table(category)
+category <- ifelse(freq == n_genomes, "Core", ifelse(freq >= 0.95 * n_genomes, "Soft_core", ifelse(freq == 1, "Unique", "Accessory")))
+pangenome_stats <- data.frame(orthogroup = rownames(mat), freq = freq)
 
+# Count orthogroups in each pangenome category
+core <- sum(freq == n_genomes)
+soft_core <- sum(freq >= 0.95 * n_genomes & freq < n_genomes)
+accessory <- sum(freq > 1 & freq < 0.95 * n_genomes)
+unique <- sum(freq == 1)
+c(core = core, soft_core = soft_core, accessory = accessory, unique = unique)
+
+# Plot the cumulative number of core orthogroups ranked by frequency
+freq_sorted <- sort(freq, decreasing = TRUE)
+plot(cumsum(freq_sorted == n_genomes), type = "l", xlab = "Orthogroup rank", ylab = "Core genome accumulation")
+
+# Generate a summary table of orthogroup frequencies, prevalence and categories
+prevalence <- freq / n_genomes
 pangenome_stats <- data.frame(Orthogroup = rownames(mat), Frequency = freq, Prevalence = prevalence, Category = category)
 pangenome_stats
 ```
+```
+> c(core = core, soft_core = soft_core, accessory = accessory, unique = unique)
+     core soft_core accessory    unique 
+      491       229      2521       263 
+```
 
-The presence–absence matrix was prepared for pangenome visualization:
+The presence–absence matrix was prepared for pangenome visualization. Genomes were arranged according to their predefined phylogenetic order and orthogroups to their pangenome category (within each category, orthogroups were additionally sorted by decreasing prevalence):
 
 ```r
 ####R####
-# Genomes were arranged according to their predefined phylogenetic order and orthogroups to their pangenome category (within each category, orthogroups were additionally sorted by decreasing prevalence)
-ordre_genomes <- rev(c("REBerCha", "REBrcHolo","REArgvesTis", "RETheAtr", "RECilRiClec","REDioRuf", "REDitAng", "REDasCer","REPisGeo", "REMetSeg", "RESerSqu",
+# Arrange genomes according to their predefined phylogenetic order
+order_genomes <- rev(c("REBerCha", "REBrcHolo","REArgvesTis", "RETheAtr", "RECilRiClec","REDioRuf", "REDitAng", "REDasCer","REPisGeo", "REMetSeg", "RESerSqu",
   "RENemNig", "REPsaPante1", "RECuiRiCimp","REDioRuf02", "RESiaLut", "REPtyAlb","REOegW744", "REPSiaLut02", "REHalDes","REPolTer", "REOrcRus", "REAspAen",
   "RECeuObs", "REPypPpec13", "RErNten","REGonAcu", "RECohChoog2", "REDerDrufa1","REBetMEAM1", "REGrdGdoso1", "RERhiCon","RELasVil", "Rickettsia_AdisP2",
   "RbelAn04", "RbelOSU85389", "RbelRML369C","RECanRuf", "REOmfOfont3", "REAdb","Roklaho", "RcanMcKiel", "RprowMadE","RprowBreinI", "RtypB999", "RtypWil",
   "RtilTil", "RhooRCCE", "RhooCro","RfelLSULb", "RfelURRW", "Rlusi_Oerra_bin22","REVilMod", "RasemPer", "RkedKNCP","RakaHartford", "RaustCutlak", "RasiMay",
   "RhelC9P9", "RtamAT1", "RmonaIM","REIxpHumb", "RbuchPL", "REIxsREIS","RrhiHJ5", "RmasMTU5", "RraoIM16","RambAc37", "RgraBWI", "RCOWats","RkotFLA4", "Rickettsia_IarboMS4",
   "RheiTIGMIC", "RheiB8", "Rhei054","RarbT170B", "RjapNak", "RindTen","RhonRB", "RpeaRustic", "REPrfPfluc4","Rphi364D", "RrickSS2", "RbarbBIME","REArgvesRick", "RafriESF5", "RparPort","Rsib246", "RconMalish7", "Rslo13B"))
-stopifnot(setequal(ordre_genomes, colnames(mat)))
-stopifnot(!anyDuplicated(ordre_genomes))
-mat <- mat[, ordre_genomes, drop = FALSE]
-order_genes <- order(category, -freq)
-mat_plot <- mat[order_genes,, drop = FALSE]
-category_plot <- category[order_genes]
+mat <- mat[, order_genomes]
 
-# Transpose the matrix to display genomes in rows and orthogroups in columns.
-mat_plot <- t(mat_plot)
-
-#Define colors associated with phylogenetic groups and isolation sources.
+# Define colors associated with phylogenetic groups
 colors_phylo <- c("SFG" = "#000000", "buchneri" = "#99CC33", "helvetica" = "#000099", "transitional" = "#FF9999", "typhus" = "#990066", "canadensis" = "#CC0000",
   "adalia" = "#00FFFF", "belli" = "#006600", "meloidae" = "#006666", "rhyzobius" = "darkorange", "limoniae" = "#6600CC", "leech" = "#CC99FF", "other_tisiphia" = "#CC9999")
-colors_category <- c("Core" = "#2c7bb6","Soft_core" = "#abd9e9","Accessory" = "#fdae61", "Unique" = "#d7191c")
 
-# Match metadata to the heatmap matrix.
-metadata_plot <- metadata[match(rownames(mat_plot), metadata$Acro),, drop = FALSE]
-annotation_row <- data.frame(Phylogenetic_group = metadata_plot$Phylogenetic_group)
-rownames(annotation_row) <- metadata_plot$Acro
-annotation_col <- data.frame(Category = category_plot)
-rownames(annotation_col) <- colnames(mat_plot)
-ann_colors <- list(Phylogenetic_group = colors_phylo, Category = colors_category)
+# Classify and sort orthogroups according to their pangenome categories
+mat_plot <- mat
+n_genomes <- ncol(mat_plot)
+freq <- rowSums(mat_plot)
+category <- ifelse(freq == n_genomes, "Core", ifelse(freq >= 0.95 * n_genomes, "Soft_core", ifelse(freq == 1, "Unique","Accessory")))
+order_genes <- order(factor(category, levels = c("Core", "Soft_core", "Accessory", "Unique")))
+mat_plot <- mat_plot[order_genes, ]
+
+# Prepare row and column annotations and assign colors for heatmap visualization
+metadata <- metadata[match(colnames(mat_plot), metadata$Acro), ]
+annotation_col <- data.frame(Phylogenetic_group = metadata$Phylogenetic_group)
+rownames(annotation_col) <- metadata$Acro
+category <- category[order_genes]
+annotation_row <- data.frame(category = category)
+rownames(annotation_row) <- rownames(mat_plot)
+ann_colors <- list(category = c(Core = "#2c7bb6", Soft_core = "#abd9e9", Accessory = "#fdae61", Unique = "#d7191c"), Phylogenetic_group = colors_phylo)
+
 ```
 
 Then, we used the R package `pheatmap (v1.0.13)` for visualization. Hierarchical clustering is disabled to preserve the predefined phylogenetic ordering of genomes and the classification of orthogroups:
@@ -167,9 +174,8 @@ Then, we used the R package `pheatmap (v1.0.13)` for visualization. Hierarchical
 ```r
 ####R####
 library(pheatmap)
-pheatmap( mat_plot, color = c("white", "black"), breaks = c(-0.5, 0.5, 1.5), cluster_rows = FALSE, cluster_cols = FALSE, annotation_row = annotation_row,
-  annotation_col = annotation_col, annotation_colors = ann_colors, show_rownames = TRUE, show_colnames = FALSE, border_color = NA, fontsize_row = 6,
-  legend_breaks = c(0, 1), legend_labels = c("Absence", "Presence"), main = "Pangenome", filename = "Pangenome_heatmap.pdf", width = 16, height = 12)
+pheatmap(mat_plot, color = c("white", "black"), cluster_rows = FALSE, cluster_cols = FALSE, annotation_row = annotation_row, annotation_col = annotation_col,
+         annotation_colors = ann_colors, show_rownames = FALSE, show_colnames = TRUE, border_color = NA, fontsize_col = 6)
 ```
 
 ### 2.3. Shared and group-specific orthogroups with Venn diagrams
@@ -177,60 +183,62 @@ pheatmap( mat_plot, color = c("white", "black"), breaks = c(-0.5, 0.5, 1.5), clu
 Shared and group-specific orthogroups were investigated according to bacterial genus and isolation source using the `VennDiagram (v1.8.2)` package. An orthogroup is considered present within a group if it is detected in at least one genome belonging to that group. Therefore, these analyses compare group-level pangenomes rather than group-level core genomes:
 
 ```r
+####R####
 library(VennDiagram)
-library(grid) #4.3.3
+library(grid) #v4.3.3
 
-# Genomes are grouped according to their bacterial genus (Rickettsia or Tisiphia)
-genus_list <- split(seq_len(ncol(df_filtered)), metadata_filtered$Genus)
-venn_sets_genus <- lapply(genus_list,function(cols) {rownames(df_filtered)[rowSums(df_filtered[, cols, drop = FALSE])>0]})
-sapply(venn_sets_genus, length)
-colors_genus <- c("Rickettsia" = "#4D4D4D", "Tisiphia" = "white")
-venn_genus <- venn.diagram(x = venn_sets_genus, filename = NULL, fill = colors_genus[names(venn_sets_genus)], alpha = 0.5,
-  cex = 1.2, cat.cex = 1.1, cat.pos = 0)
-grid.newpage()
-grid.draw(venn_genus)
-dev.off()
+# Identify orthogroups present in at least one genome of each genus
+genus_list <- split(seq_len(ncol(df)), metadata$Genus)
+venn_sets <- lapply(genus_list, function(cols) {rownames(df)[rowSums(df[, cols, drop = FALSE]) > 0]})
 
-# Genomes are grouped according to their isolation source (host category).
-host_list <- split(seq_len(ncol(df_filtered)), metadata_filtered$Host_category2)
-venn_sets_host <- lapply(host_list,function(cols) {rownames(df_filtered)[rowSums(df_filtered[, cols, drop = FALSE])>0]})
-sapply(venn_sets_host, length)
-venn_host <- venn.diagram(x = venn_sets_host, filename = NULL, fill = colors_host[names(venn_sets_host)], alpha = 0.5,
-  cex = 1.2, cat.cex = 1.1, cat.pos = 0)
-grid.newpage()
-grid.draw(venn_host)
-dev.off()
+# Generate a Venn diagram showing shared and genus-specific orthogroups
+colors_genus <- c("Rickettsia" = "#4D4D4D", "Tisiphia"   = "white")
+group_names <- names(venn_sets)
+fill_colors <- colors_genus[group_names]
+grid::grid.newpage()
+venn.plot <- venn.diagram(x = venn_sets, filename = NULL, fill = fill_colors, alpha = 0.5, cex = 1.2, cat.cex = 1.1, cat.pos = 0)
+grid::grid.draw(venn.plot)
+
+#Identify orthogroups present in at least one genome of each host category
+colors_host <- c("Hematophageous" = "#000000","vertebrate" = "#CC0000", "Non_Hematophageous" = "#00FFFF")
+host_list <- split(seq_len(ncol(df)), metadata$Host_category2)
+venn_sets <- lapply(host_list, function(cols) {rownames(df)[rowSums(df[, cols, drop = FALSE]) > 0]})
+group_names <- names(venn_sets)
+fill_colors <- colors_host[group_names]
+grid::grid.newpage()
+venn.plot <- venn.diagram(x = venn_sets, filename = NULL, fill = fill_colors, alpha = 0.5, cex = 1.2, cat.cex = 1.1, cat.pos = 0")
+grid::grid.draw(venn.plot)
 ```
 
-To go further, we also checked group-specific orthogroups shared in every genome belonging to a given group and absent from other groups:
+To go further, we also checked group-specific orthogroups shared by absolutely all genome of a given group:
 
 ```r
-# Orthogroup grouping
-get_specific_orthogroups <- function(mat, grouping) {
-  groups <- unique(grouping)
-  result <- lapply(groups, function(g) {
-    cols_group <- which(grouping == g)
-    cols_other <- which(grouping != g)
-    rownames(mat)[
-      rowSums(
-        mat[, cols_group, drop = FALSE]
-      ) == length(cols_group) &
-      rowSums(
-        mat[, cols_other, drop = FALSE]
-      ) == 0
-    ]
-  })
-  names(result) <- groups
-  return(result)
-}
+####R####
+# Identify and count orthogroups shared by absolutely all genomes within each genus
+host_list <- split(seq_len(ncol(df)), metadata$Genus)
+venn_sets <- lapply(names(host_list), function(cat) {
+  cols_cat <- host_list[[cat]]
+  cols_other <- seq_len(ncol(df))[metadata$Genus != cat]
+  rownames(df)[
+    rowSums(df[, cols_cat, drop = FALSE]) == length(cols_cat) &
+      rowSums(df[, cols_other, drop = FALSE]) == 0
+  ]
+})
+names(venn_sets) <- names(host_list)
+sapply(venn_sets, length)
 
-# Identify strictly genus-specific orthogroups.
-specific_genus <- get_specific_orthogroups(df_filtered, metadata_filtered$Genus)
-sapply(specific_genus, length)
-
-# Identify strictly isolation source-specific orthogroups.
-specific_host <- get_specific_orthogroups(df_filtered, metadata_filtered$Host_category2)
-sapply(specific_host, length)
+# Identify and count orthogroups shared by absolutely all genomes within each host category
+host_list <- split(seq_len(ncol(df)), metadata$Host_category2)
+venn_sets <- lapply(names(host_list), function(cat) {
+  cols_cat <- host_list[[cat]]
+  cols_other <- seq_len(ncol(df))[metadata$Host_category2 != cat]
+  rownames(df)[
+    rowSums(df[, cols_cat, drop = FALSE]) == length(cols_cat) &
+      rowSums(df[, cols_other, drop = FALSE]) == 0
+  ]
+})
+names(venn_sets) <- names(host_list)
+sapply(venn_sets, length)
 ```
 
 ```
@@ -239,53 +247,207 @@ Rickettsia   Tisiphia
          3         10 
 ```
 ```
+>sapply(specific_host, length)
 Hematophageous Non_Hematophageous         vertebrate 
              0                  0                  0 
->sapply(specific_host, length)
 ```
 
-No gene were specific to genomes isolated from vertebrates.
+We obtained that no gene were absolutely specific to genomes isolated from vertebrates.
+
+### 2.4. Gene content divergence
+
+This analysis aims to investigate how gene content divergence across *Rickettsia* and *Tisiphia* is associated with phylogenetic affiliation and host ecology, by assessing both differences in gene content composition between groups and the extent of gene content variability within groups.
+
+Brief gestion of data:
+
+```r
+####R####
+# Preserve orthogroup identifiers and convert presence–absence values to integers
+row.names(mat) <- mat$Orthogroup
+mat$Orthogroup <- NULL
+mat[] <- lapply(mat, as.integer)
+colnames(mat) <- trimws(colnames(mat))
+metadata$Acro <- trimws(metadata$Acro)
+
+# Transpose the matrix and match metadata to genome order
+mat_f <- t(mat)
+metadata <- metadata[match(rownames(mat_f), metadata$Acro), ]
+```
+
+First, to investigate whether gene content variation among genomes reflects their phylogenetic affiliation or isolation source, we performed a principal coordinate analysis (PCoA) based on Jaccard distances calculated from orthogroup presence–absence profiles. We visualized genome clustering according to these two variables using the `ape (v5.8.1)`, `vegan (v2.6.4)` and `ggplot2 (v4.0.1)` packages.
+
+```r
+####R####
+library(ape)
+library(vegan)
+library(ggplot2)
+
+# Calculate Jaccard distances and perform principal coordinate analysis
+dist_bc <- vegdist(mat_f, method = "jaccard")
+pcoa <- pcoa(dist_bc)
+
+# Extract and visualize the relative variance explained by PCoA axes
+eig <- pcoa$values$Relative_eig
+eig <- eig[!is.na(eig) & eig > 0]
+eig_percent <- eig * 100
+eig_percent
+plot(eig[1:10], type = "b", xlab = "Axis", ylab = "Explained variance")
+
+# Combine PCoA coordinates with phylogenetic and host metadata
+pcoa_df <- data.frame(Axis1 = pcoa$vectors[,1], Axis2 = pcoa$vectors[,2], Phylogenetic_group = metadata$Phylogenetic_group, Host_category2 = metadata$Host_category2)
+
+# Define colors associated with phylogenetic groups and host categories
+colors_phylo <- rev(c("SFG" = "#000000", "buchneri" = "#99CC33", "helvetica" = "#000099", "transitional" = "#FF9999", "typhus" = "#990066", "canadensis" = "#CC0000",
+  "adalia" = "#00FFFF", "belli" = "#006600", "meloidae" = "#006666", "rhyzobius" = "darkorange", "limoniae" = "#6600CC", "leech" = "#CC99FF", "other_tisiphia" = "#CC9999"))
+colors_host <- c("vertebrate" = "#CC0000", "Hematophageous" = "#000000", "Non_Hematophageous" = "#00FFFF")
+
+# Visualize gene content variation according to phylogenetic groups
+p1 <- ggplot(pcoa_df, aes(x = Axis1, y = Axis2, color = Phylogenetic_group)) + geom_point(size = 5, alpha = 0.80, shape = 15) + scale_color_manual(values = colors_phylo) +
+  theme_classic() +  labs(x = "PCoA1", y = "PCoA2", color = "Phylogenetic group")
+p1
+
+# Visualize gene content variation according to host categories
+p2 <- ggplot(pcoa_df, aes(x = Axis1, y = Axis2, color = Host_category2)) + geom_point(size = 5, alpha = 0.80, shape = 15) + scale_color_manual(values = colors_host) +
+  theme_classic() + labs(x = "PCoA1", y = "PCoA2", color = "Host category")
+p2
+```
+```
+> eig_percent
+ [1] 30.788595472 11.726684912  7.426006836  5.362215405  4.586597518  3.575757457  3.125365080  2.676515386  1.921422741  1.824392977  1.561108034  1.420155820
+```
+
+Then, to determine whether gene content composition differed significantly among phylogenetic groups and isolation sources, we performed separate PERMANOVA tests for each variable based on Jaccard distances and 999 permutations using the `vegan (v2.6.4)` package.
+
+```r
+####R####
+# Test differences among phylogenetic groups
+adonis2(dist_bc ~ Phylogenetic_group, data = metadata, permutations = 999)
+# Test differences among host categories
+adonis2(dist_bc ~ Host_category2, data = metadata, permutations = 999)
+```
+```
+adonis2(formula = dist_bc ~ Phylogenetic_group, data = metadata, permutations = 999)
+                   Df SumOfSqs      R2      F Pr(>F)    
+Phylogenetic_group 12   3.8851 0.69638 14.717  0.001 ***
+Residual           77   1.6939 0.30362                  
+Total              89   5.5790 1.00000                  
+---
+adonis2(formula = dist_bc ~ Host_category2, data = metadata, permutations = 999)
+               Df SumOfSqs      R2      F Pr(>F)    
+Host_category2  2   0.7583 0.13592 6.8426  0.001 ***
+Residual       87   4.8207 0.86408                  
+Total          89   5.5790 1.00000   
+```
 
 
+To investigate whether certain phylogenetic groups or isolation sources exhibited greater gene content variability than others, we quantified intra-group gene content divergence by extracting pairwise Jaccard distances between genomes belonging to the same group. The resulting distance distributions were visualized using boxplots.
 
-## 4. Gene content divergence
+#### i. variable: phylogenetic group
+We assessed the extent of gene content divergence within each phylogenetic group to identify groups exhibiting more conserved or more heterogeneous gene repertoires. The helvetica and canadensis groups were excluded from this analysis because each was represented by only two genomes in the dataset.
 
-**R packages:** `vegan`, `ape`, `ggplot2`.
+```r
+####R####
+# Exclude helvetica and canadensis from the phylogenetic intra-group analysis
+metadata_phylo <- metadata[!metadata$Phylogenetic_group %in% c("helvetica", "canadensis"), ]
 
-### 4.1. Pairwise Jaccard dissimilarity
+# Define a function to extract pairwise Jaccard distances within phylogenetic groups
+get_intra_values <- function(group, dist_mat, meta) {
+  ids <- meta$Acro[meta$Phylogenetic_group == group]
+  ids <- intersect(ids, rownames(as.matrix(dist_mat)))
+  if (length(ids) < 2) return(numeric(0))
+  d <- as.matrix(dist_mat)[ids, ids]
+  d[upper.tri(d)]
+}
 
-The binary matrix is transposed using `t()` so that genomes are rows and orthogroups are columns. Pairwise gene content dissimilarity is calculated using `vegan::vegdist()` with `method = "jaccard"`. For binary data, Jaccard dissimilarity is:
+# Generate a data frame containing intra-group distances for each phylogenetic group
+groups <- unique(metadata_phylo$Phylogenetic_group)
+box_data <- do.call(rbind, lapply(groups, function(g) {
+  vals <- get_intra_values(g, dist_bc, metadata_phylo)
+  if (length(vals) == 0) return(NULL)
+  data.frame(
+    group = g,
+    distance = vals
+  )
+}))
+group_order <- names(colors_phylo)
+box_data$group <- factor(box_data$group, levels = group_order)
 
-$$
-D_J(A,B) = 1 - \\frac{a}{a+b+c} = \\frac{b+c}{a+b+c}
-$$
+# Visualization
+ggplot(box_data, aes(x = group, y = distance, fill = group)) + geom_boxplot(alpha = 0.6, outlier.alpha = 0) + geom_jitter(width = 0.25, alpha = 0.2, size = 3) +
+  scale_fill_manual(values = colors_phylo) + coord_flip() + theme_classic() + labs(x = "Phylogenetic group", y = "Intra-group gene content divergence")
+```
 
-where `a` is the number of orthogroups shared by both genomes, `b` is the number present only in genome A, and `c` is the number present only in genome B. Orthogroups absent from both genomes do not contribute. A value of 0 indicates identical gene content and a value of 1 indicates no shared orthogroups. This measures differences in orthogroup presence/absence, not nucleotide sequence divergence or gene copy number.
+#### ii. variable: isolation source
+Similarly, we assessed the extent of gene content divergence within each isolation source category to determine whether gene content variability differed among genomes associated with different host categories.
 
-### 4.2. Principal coordinate analysis (PCoA)
+```r
+####R####
+# Define a function to extract pairwise Jaccard distances within host categories
+get_intra_values_host <- function(group, dist_mat, meta) {
+  ids <- meta$Acro[meta$Host_category2 == group]
+  ids <- intersect(ids, rownames(as.matrix(dist_mat)))
+  if (length(ids) < 2) return(numeric(0))
+  d <- as.matrix(dist_mat)[ids, ids]
+  d[upper.tri(d)]
+}
 
-Principal coordinate analysis is performed on the Jaccard dissimilarity matrix using `ape::pcoa()`. The first two axes are visualized using `ggplot2::geom_point()`, with genomes coloured separately by phylogenetic group and isolation source. Nearby points indicate more similar gene content profiles in the projected space. The script calculates relative eigenvalues to assess the contribution of the axes.
+# Generate a data frame containing intra-group distances for each host category
+groups_host <- unique(metadata$Host_category2)
+box_data_host <- do.call(rbind, lapply(groups_host, function(g) {
+  vals <- get_intra_values_host(g, dist_bc, metadata)
+  if (length(vals) == 0) return(NULL)
+  data.frame(
+    group = g,
+    distance = vals
+  )
+}))
 
-Differences in multivariate gene content composition are tested separately for phylogenetic group and isolation source using PERMANOVA (`vegan::adonis2()`, 999 permutations). These are separate single-factor models, not a joint model controlling for phylogeny. A dispersion test (`betadisper()` and `permutest()`) would be useful for interpretation but is not performed in the original script.
+# Define the order of host categories for visualization
+colors_host <- rev(c( "vertebrate" = "#CC0000", "Hematophageous" = "#000000", "Non_Hematophageous" = "#00FFFF"))
+group_order_host <- names(colors_host)
+box_data_host$group <- factor(box_data_host$group, levels = group_order_host)
 
-### 4.3. Intra-group gene content divergence
+# Visualization
+ggplot(box_data_host, aes(x = group, y = distance, fill = group)) +  geom_boxplot(alpha = 0.6, outlier.alpha = 0) + geom_jitter(width = 0.25, alpha = 0.2, size = 3) +
+  scale_fill_manual(values = colors_host) + coord_flip() + theme_classic() + labs(x = "Host category", y = "Intra-group gene content divergence")
+```
 
-For each phylogenetic group or isolation-source category, the corresponding submatrix of pairwise Jaccard dissimilarities is extracted. Only the upper triangle (`upper.tri()`) is retained, excluding self-comparisons and duplicate symmetric comparisons. A group containing n genomes therefore contributes n(n-1)/2 pairwise distances. Groups with fewer than two genomes are skipped. The original phylogenetic-group analysis additionally excludes `helvetica` and `canadensis`; these exclusions are not applied to the separate isolation-source analysis.
+Finally, to determine whether intra-group gene content divergence differed significantly among phylogenetic groups or isolation sources, we performed Kruskal–Wallis tests followed by pairwise post-hoc Dunn tests with Holm correction. Compact letter displays were generated from adjusted p-values to summarize pairwise statistical comparisons using the `FSA (v0.10.1)` and `multcompView (v0.1.11)` packages.
 
-Distributions of intra-group distances are represented using `ggplot2::geom_boxplot()` and `geom_jitter()`. Each point represents a pair of genomes, not an individual genome. Boxplots summarize the median, interquartile range and spread of pairwise distances. Higher distances indicate greater heterogeneity of gene content within the group.
+```r
+####R####
+library(FSA)
+library(multcompView)
 
-### 4.4. Statistical comparisons of intra-group divergence
+# Test differences among phylogenetic groups
+kruskal.test(distance ~ group, data = box_data)
+# pairwise post-hoc Dunn tests with Holm correction
+res_phylo <- dunnTest(distance ~ group, data = box_data, method = "holm")
+res_phylo
+# Assign significance letters based on adjusted p-values
+pvals_phylo <- setNames(res_phylo$res$P.adj, gsub(" - ", "-", res_phylo$res$Comparison))
+multcompLetters(pvals_phylo)$Letters
 
-For isolation-source categories, the original script performs:
+# Test differences among host categories
+kruskal.test(distance ~ group, data = box_data_host)
+# Perform pairwise post-hoc Dunn tests with Holm correction
+res <- dunnTest(distance ~ group, data = box_data_host, method = "holm")
+res
+pvals <- setNames(res$res$P.adj, gsub(" - ", "-", res$res$Comparison))
+multcompLetters(pvals)$Letters
+```
+```
+# phylogenetic groups
+> kruskal.test(distance ~ group, data = box_data)
+Kruskal-Wallis chi-squared = 243.3, df = 9, p-value < 2.2e-16
+> multcompLetters(pvals_phylo)$Letters
+        adalia          belli       buchneri          leech       limoniae other_tisiphia      rhyzobius            SFG   transitional         typhus 
+           "a"            "a"            "a"            "a"            "a"            "a"            "a"            "b"            "a"            "b" 
 
-- Kruskal–Wallis test (`stats::kruskal.test()`) to compare distance distributions across categories.
-- Post-hoc Dunn tests (`FSA::dunnTest()`) with Holm correction for multiple comparisons.
-- Compact letter display (`multcompView::multcompLetters()`) based on adjusted p-values; groups sharing a letter are not significantly different at the default 0.05 threshold.
-
-These tests are not explicitly performed for the phylogenetic-group boxplots in the supplied script. Pairwise distances sharing genomes are not independent; consequently, Kruskal–Wallis and Dunn p-values should be interpreted cautiously. A genome-level permutation or another dependence-aware approach would be preferable for formal inference. The original tests are documented here without claiming that this limitation has been resolved.
-
-## 5. Reproducibility
-
-Package versions can be retrieved using `packageVersion()`, bibliographic references using `citation()`, and the R environment using `sessionInfo()`. Actual package versions and numerical results are not available in the supplied script and should be recorded from the analysis environment.
-
-
+# isolation source
+> kruskal.test(distance ~ group, data = box_data_host)
+Kruskal-Wallis chi-squared = 250.83, df = 2, p-value < 2.2e-16
+> multcompLetters(pvals)$Letters
+    Hematophageous Non_Hematophageous         vertebrate 
+               "a"                "b"                "c"
+```
