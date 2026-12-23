@@ -169,7 +169,7 @@ ann_colors <- list(category = c(Core = "#2c7bb6", Soft_core = "#abd9e9", Accesso
 
 ```
 
-Then, we used the R package `pheatmap (v1.0.13)` for visualization. Hierarchical clustering is disabled to preserve the predefined phylogenetic ordering of genomes and the classification of orthogroups:
+Then, we used the R package `pheatmap (v1.0.13)` (<https://doi.org/10.32614/CRAN.package.pheatmap>, <https://github.com/raivokolde/pheatmap>) for visualization:
 
 ```r
 ####R####
@@ -180,7 +180,7 @@ pheatmap(mat_plot, color = c("white", "black"), cluster_rows = FALSE, cluster_co
 
 ### 2.3. Shared and group-specific orthogroups with Venn diagrams
 
-Shared and group-specific orthogroups were investigated according to bacterial genus and isolation source using the `VennDiagram (v1.8.2)` package. An orthogroup is considered present within a group if it is detected in at least one genome belonging to that group. Therefore, these analyses compare group-level pangenomes rather than group-level core genomes:
+Shared and group-specific orthogroups were investigated according to bacterial genus and isolation source using the `VennDiagram (v1.8.2)` package (Chen & Boutros, 2011 <https://doi.org/10.1186/1471-2105-12-35>, <https://github.com/uclahs-cds/package-VennDiagram>). An orthogroup is considered present within a group if it is detected in at least one genome belonging to that group. Therefore, these analyses compare group-level pangenomes rather than group-level core genomes:
 
 ```r
 ####R####
@@ -274,7 +274,7 @@ mat_f <- t(mat)
 metadata <- metadata[match(rownames(mat_f), metadata$Acro), ]
 ```
 
-First, to investigate whether gene content variation among genomes reflects their phylogenetic affiliation or isolation source, we performed a principal coordinate analysis (PCoA) based on Jaccard distances calculated from orthogroup presence–absence profiles. We visualized genome clustering according to these two variables using the `ape (v5.8.1)`, `vegan (v2.6.4)` and `ggplot2 (v4.0.1)` packages.
+First, to investigate whether gene content variation among genomes reflects their phylogenetic affiliation or isolation source, we performed a principal coordinate analysis (PCoA) based on Jaccard distances calculated from orthogroup presence–absence profiles. We visualized genome clustering according to these two variables using the `ape (v5.8.1)` (Paradis ⁠& Schliep, 2019, <https://doi.org/10.1093/bioinformatics/bty633>) `vegan (v2.6.4)` and `ggplot2 (v4.0.1)` (<https://github.com/vegandevs/vegan>) packages.
 
 ```r
 ####R####
@@ -412,7 +412,7 @@ ggplot(box_data_host, aes(x = group, y = distance, fill = group)) +  geom_boxplo
   scale_fill_manual(values = colors_host) + coord_flip() + theme_classic() + labs(x = "Host category", y = "Intra-group gene content divergence")
 ```
 
-Finally, to determine whether intra-group gene content divergence differed significantly among phylogenetic groups or isolation sources, we performed Kruskal–Wallis tests followed by pairwise post-hoc Dunn tests with Holm correction. Compact letter displays were generated from adjusted p-values to summarize pairwise statistical comparisons using the `FSA (v0.10.1)` and `multcompView (v0.1.11)` packages.
+Finally, to determine whether intra-group gene content divergence differed significantly among phylogenetic groups or isolation sources, we performed Kruskal–Wallis tests followed by pairwise post-hoc Dunn tests with Holm correction. Compact letter displays were generated from adjusted p-values to summarize pairwise statistical comparisons using the `FSA (v0.10.1)` (<https://doi.org/10.32614/CRAN.package.FSA>) and `multcompView (v0.1.11)` (<https://doi.org/10.32614/CRAN.package.multcompView>) packages.
 
 ```r
 ####R####
