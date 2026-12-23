@@ -1,26 +1,26 @@
 # Genome annotation, identity and first step analyses
 
-The new *Rickettsia* genome strain R-Cv as well as all assembled genomes from public databases (see Supplementary Table), were subjected to initial analyses to obtain genome metrics, annotations, and identities.
+The new *Rickettsia* R-Cv genome as well as all assembled genomes from public databases (see `Supplementary Data 1`), were subjected to initial analyses to obtain genome metrics, annotations, and identities.
 
-### Genome annotation
+## 1. Genome annotation
 
 We put the `.fasta` (or `.fna`) of each assembled genome in a directory. Then, they were annotated using `Prokka (v1.14.6)` (Seemann (2014), <https://doi.org/10.1093/bioinformatics/btu153>) with the following command:
 
-```
+```bash
 #### bash ####
 prokka $ech-genome.fasta --locustag $ech --prefix $ech --outdir Prokka-$ech --rfam --compliant --cpus 20
 ```
 
 For each genome, Prokka produces a set of useful subfiles for further analyses (see the following sections) such as: `.ffn` (list of genes with nucleotide sequence), `.faa` (list of genes with amino acid sequences), or the `.gbk` (complete genome annotation with gene positions, directions, intergenic regions, tRNA regions, etc.).
 
-### Completeness evaluation of genomes
+## 2. Completeness evaluation of genomes
 
-The completeness (in %), number of contigs, and total length (in bp) of each genome in `.fna` format were measured using `BUSCO (v5.3.2)` (<https://github.com/metashot/busco>) and the `rickettsiales_odb10` database. After running, informations were summarized in a CSV file called "busco_summary.csv" which contains one line per genome :
+The completeness (in %), number of contigs, and total length (in bp) of each genome in `.fna` format were measured using `BUSCO (v5.3.2)` (<https://github.com/metashot/busco>, doi: <https://doi.org/10.1093/molbev/msab199>) and the `rickettsiales_odb10` database. After running, informations were summarized in a CSV file called "busco_summary.csv" which contains one line per genome :
 
 ```
 #### bash ####
 #!/bin/bash
-echo "Genome,Completeness(%),Num_Contigs,Total_Length(bp)" > busco_summary.csv # initialize CSV
+echo "Genome,Completeness(%),Num_Contigs,Total_Length(bp)" > busco_summary.csv
 for fna in *.fna; do
     genome=${fna%.fna}
     busco_output=${genome}_BUSCO
@@ -37,9 +37,9 @@ for fna in *.fna; do
 done
 ```
 
-### Determining the ANI and AAI
+## 3. Determining the ANI and AAI
 
-### (i) ANI
+### 3.1. ANI
 
 To determine the ANI of genomes, we perform an "all-vs-all" genome comparison using `fastANI (v.1.33)` (<https://github.com/ParBLiSS/FastANI>). All the genomes are in `.fna` format. The script is as follow:
 
@@ -58,7 +58,7 @@ Then, we only keep genome comparison with ANI ≥ 95%:
 awk '$3 >= 95 && $1 != $2 {print}' Rick_genomes_result_ani.txt | sed 's|./||g; s|\.fna||g' > Rick_genomes_result_ani_95.txt
 ```
 
-### (ii) AAI
+### 3.2. AAI
 
 For AAI, we used the `aai.rb` script from `Enveomics Collection` (<https://github.com/lmrodriguezr/enveomics.git>) performing an "all-vs-all" ("Two-way") genome comparison. All the genomes are in `.faa` format predicted by `Prokka` (see above). We download the `Enveomics Collection` files, and used `ruby (v.4.0.1)` (<https://github.com/ruby/ruby>) and `blast (v.2.16.0+)` (Altschul et al. (1990), <https://doi.org/10.1016/S0022-2836(05)80360-2>, <https://github.com/blast-io/blast>) to run the `aai.rb` script:
 
@@ -96,4 +96,4 @@ Then, we only keep genome comparison with AAI > 65%:
 awk -F'\t' 'NR==1 || $3 > 65' aai_enveomics_results.tsv > aai_enveomics_results_AAIgt65.tsv
 ```
 
-The Fruchterman–Reingold networks were then represented with `Gephi v.0.10` (<https://gephi.org/>).
+The Fruchterman–Reingold networks for ANI>95% and AAI>65% were then represented with `Gephi v.0.10` (<https://gephi.org/>).
