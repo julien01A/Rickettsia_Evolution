@@ -3,7 +3,7 @@
 Pseudogenes were identified and quantified in each genome using `PseudoFinder v1.1.0` (Syberg-Olsen et al. 2022, <https://doi.org/10.1093/molbev/msac153>; <https://github.com/filip-husnik/pseudofinder>). The objective of this analysis was to estimate the number and proportion of pseudogenes in each genome and to quantify the genomic regions associated with intact genes, pseudogenes, intergenic sequences, etc. The analysis was performed using the `.gbk` and `.faa` files generated for each genome by `Prokka` (see section 02 of this GitHub page). Two additional tools, `BLAST v2.16.0+` (https://blast.ncbi.nlm.nih.gov/Blast.cgi, Altschul et al. (1990), <https://doi.org/10.1016/S0022-2836(05)80360-2>) and `SeqKit v2.1.0` (Shen et al. 2016, <https://doi.org/10.1371/journal.pone.0163962>; <https://github.com/shenwei356/seqkit>), were also required for the analysis.
 
 Before running PseudoFinder, the `.gbk` files were standardized to avoid problems caused by possible non-standard date formats in their headers:
-```
+```bash
 ####bash####
 mkdir -p gbk_fixed
 # Standardize month names in GenBank headers.
@@ -15,6 +15,7 @@ done
 
 PseudoFinder was then run independently for each genome using the `pseudofinder.py` command:
 ```bash
+####bash####
 # Create the final summary table and define its column names.
 FINAL_OUT="summary_all_genomes.tsv"
 echo -e "Genome\tPseudogenes_total\tIntact_genes\tTotal_genes\tPercent_pseudogenes\tCoding_functional_bp\tPseudogene_bp\tIntergenic_bp" > "$FINAL_OUT"
