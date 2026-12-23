@@ -51,7 +51,7 @@ Each contig was subsequently analyzed individually using the NCBI `BLASTn` web i
 
 ## 3. Quality check
 
-Quality and multiple statistics were accessed using `miComplete (v1.1.1)` (<https://pypi.org/project/micomplete/>, doi: <https://doi.org/10.1093/bioinformatics/btz664>) and `BUSCO (v5.3.2)` (<https://github.com/metashot/busco>, doi: <https://doi.org/10.1093/molbev/msab199>) (see the next setion of the GitHub for BUSCO).
+Quality and multiple statistics were accessed using `miComplete (v1.1.1)` (<https://pypi.org/project/micomplete/>, doi: <https://doi.org/10.1093/bioinformatics/btz664>) and `BUSCO (v5.3.2)` (<https://github.com/metashot/busco>, doi: <https://doi.org/10.1093/molbev/msab199>) (see the setion 02 of the GitHub for BUSCO).
 
 ```bash
 ####bash####
