@@ -17,7 +17,7 @@ For each genome, Prokka produces a set of useful subfiles for further analyses (
 
 The completeness (in %), number of contigs, and total length (in bp) of each genome in `.fna` format were measured using `BUSCO (v5.3.2)` (<https://github.com/metashot/busco>, doi: <https://doi.org/10.1093/molbev/msab199>) and the `rickettsiales_odb10` database. After running, informations were summarized in a CSV file called "busco_summary.csv" which contains one line per genome :
 
-```
+```bash
 #### bash ####
 #!/bin/bash
 echo "Genome,Completeness(%),Num_Contigs,Total_Length(bp)" > busco_summary.csv
@@ -43,7 +43,7 @@ done
 
 To determine the ANI of genomes, we perform an "all-vs-all" genome comparison using `fastANI (v.1.33)` (<https://github.com/ParBLiSS/FastANI>). All the genomes are in `.fna` format. The script is as follow:
 
-```
+```bash
 #### bash ####
 # create a list of the genomes
 ls ./*.fna > Rick_genomes_list.txt
@@ -53,7 +53,7 @@ fastANI --ql Rick_genomes_list.txt --rl Rick_genomes_list.txt -o Rick_genomes_re
 
 Then, we only keep genome comparison with ANI≥95%:
 
-```
+```bash
 #### bash ####
 awk '$3 >= 95 && $1 != $2 {print}' Rick_genomes_result_ani.txt | sed 's|./||g; s|\.fna||g' > Rick_genomes_result_ani_95.txt
 ```
@@ -63,7 +63,7 @@ awk '$3 >= 95 && $1 != $2 {print}' Rick_genomes_result_ani.txt | sed 's|./||g; s
 For AAI, we used the `aai.rb` script from `Enveomics Collection` (<https://github.com/lmrodriguezr/enveomics.git>) performing an "all-vs-all" ("Two-way") genome comparison. All the genomes are in `.faa` format predicted by `Prokka` (see above). We download the `Enveomics Collection` files, and used `ruby (v.4.0.1)` (<https://github.com/ruby/ruby>) and `blast (v.2.16.0+)` (Altschul et al. (1990), <https://doi.org/10.1016/S0022-2836(05)80360-2>, <https://github.com/blast-io/blast>) to run the `aai.rb` script:
 
 
-```
+```bash
 #### bash ####
 git clone https://github.com/lmrodriguezr/enveomics.git
 
@@ -91,7 +91,7 @@ wait
 
 Then, we only keep genome comparison with AAI>65%:
 
-```
+```bash
 #### bash ####
 awk -F'\t' 'NR==1 || $3 > 65' aai_enveomics_results.tsv > aai_enveomics_results_AAIgt65.tsv
 ```
