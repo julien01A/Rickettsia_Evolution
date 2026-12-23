@@ -2,7 +2,7 @@
   
 ## 2. Genome coverage
 
-Genome sequencing depth was estimated by mapping Oxford Nanopore reads (SRA accession: `ERR15747838`; <https://www.ncbi.nlm.nih.gov/Traces/?view=run_browser&acc=ERR15747838&display=metadata>) against the assembled *Rickettsia* genome using `Minimap2 (v.2.24)` (Li, 2018, <https://doi.org/10.1093/bioinformatics/bty191>, <https://github.com/lh3/minimap2>) and `samtools (v.1.9)` (<https://github.com/samtools/samtools>).
+Genome sequencing depth was estimated by mapping Oxford Nanopore reads (SRA accession: `ERR15747838`; <https://www.ncbi.nlm.nih.gov/Traces/?view=run_browser&acc=ERR15747838&display=metadata>) against the assembled *Rickettsia* R-Cv genome using `Minimap2 (v.2.24)` (Li, 2018, <https://doi.org/10.1093/bioinformatics/bty191>, <https://github.com/lh3/minimap2>) and `samtools (v.1.9)` (<https://github.com/samtools/samtools>).
 
 ### 2.1. Read mapping
 
