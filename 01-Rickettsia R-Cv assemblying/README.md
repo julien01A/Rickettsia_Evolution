@@ -54,6 +54,8 @@ R-Cv_3  43186    22.923
 R-Cv_1  1521618  106.391
 ```
 
+Each contig was subsequently analyzed individually using the NCBI `BLASTn` web interface (<https://blast.ncbi.nlm.nih.gov/Blast.cgi>). The linear contigs `R-Cv_1` and `R-Cv_3` showed sequence similarity to chromosomal sequences, whereas the circular contig `R-Cv_2` showed similarity to plasmid sequences. However, the substantial difference in mean sequencing depth between `R-Cv_1` (106.39X) and `R-Cv_3` (22.92X) warrants consideration of the possibility that `R-Cv_3` may represent an independent extrachromosomal element.
+
 ## 3. Quality check
 
 Quality and multiple statistics were accessed using `miComplete (v1.1.1)` (<https://pypi.org/project/micomplete/>, doi: <https://doi.org/10.1093/bioinformatics/btz664>) and `BUSCO (v5.3.2)` (<https://github.com/metashot/busco>, doi: <https://doi.org/10.1093/molbev/msab199>) (see the next setion of the GitHub for BUSCO).
