@@ -8,7 +8,7 @@ Before this study, as little information existed regarding the presence, structu
 
 For further investigations, we then selected a random subset of the "Intact" and "Questionnable" prophages from *Rickettsia* and *Tisiphia* genomes. Putative prophage `.fna` sequences were retrieved and annotated using `prokka v1.14.6` (Seemann (2014), <https://doi.org/10.1093/bioinformatics/btu153>) using the `--kingdom Viruses` option followed by a comparison with the `Virus Remote Homologous Groups database (PHROGS)` (Terzian et al. (2021), <https://doi.org/10.1093/nargab/lqab067>, <https://phrogs.lmge.uca.fr/>):
 
-```
+```bash
 ####bash####
 # download the PHROG database (https://phrogs.lmge.uca.fr/), decompress it, and combine all the proteins into a single file.
 tar -xvzf FAA_phrog.tar.gz
@@ -71,7 +71,7 @@ Hypothetical proteins or genes with unknown functions were compared using `BLAST
 
 Once the annotation of each putative prophage sequence was achieved, we found that most of these sequences encoded one or several of these genes: `Major head protein`, `Terminase large subunit`, `Tail assembly protein`, `Tail protein`, `Head-tail joining` and/or `Head-tail adaptor`. These protein were then used to re-screen all the *Rickettsia* and *Tisiphia* genomes, both those previously predicted as "positive" or "negative" by PHASTER and/or PHASTEST, using `OrthoFinder v2.5.4` (Emms & Kelly (2019), <https://doi.org/10.1186/s13059-019-1832-y>, <https://github.com/davidemms/OrthoFinder>):
 
-```
+```bash
 ####bash####
 orthofinder -f ./genomes_faa/ -t 10 -S diamond
 
@@ -84,15 +84,15 @@ For the six phage proteins screened, positive matches were manually inspected us
 
 We then deeply explored each OrthoFinder-based putative prophage region by annotating the region as well as the upstream and downstream regions. To this end, the `.faa` files of the corresponding regions in each complete, or nearly complete, genome were compared against the PHROG database (<https://phrogs.lmge.uca.fr/>). Hypothetical proteins or genes with unknown functions were then deeply analysed with blast using (i) `BLASTp` (<https://blast.ncbi.nlm.nih.gov/Blast.cgi>) against the `NCBI database` (treshold: 70% identity, 70% coverage), and (ii) Blast against the `NCBI Virus` (<https://www.ncbi.nlm.nih.gov/labs/virus/vssi/#/>, treshold: score >40) to complete the annotation.
 
+The gene content of each prophage was then characterized, along with its putative length and genomic location. The same methods as those described for RAGE were used for graphical representation and positional analysis relative to replication origins. Please refer to section [07](../07-RAGE) for further details.
+
 ## 2. Defence systems and prophage analyses
 
-This workflow identifies bacterial defence systems using DefenseFinder, summarises their distribution across genomes, and investigates their associations with putative prophage abundance.
+This workflow identifies bacterial defence systems using `DefenseFinder (v2.0.1)` (Tesson et al. 2022 <https://doi.org/10.1038/s41467-022-30269-9>; <https://github.com/mdmparis/defense-finder>), summarises their distribution across genomes, and investigates their associations with putative prophage abundance.
 
-### 2.1. Identification of defence systems
+To characterize the defense repertoires of each genomes, we run DefenseFinder on all predicted proteomes (`.faa` files).
 
-Run DefenseFinder on all predicted proteomes (`.faa` files).
-
-```
+```bash
 ####bash####
 for faa_file in *.faa; do
     echo "Processing $faa_file..."
@@ -100,9 +100,9 @@ for faa_file in *.faa; do
 done
 ```
 
-Merge individual DefenseFinder system tables into a single TSV file, adding the genome identifier to each entry. Genomes without detected defence systems have no entries in the compiled table.
+Then, we merged individual system tables into a single TSV file:
 
-```
+```bash
 ####bash####
 output="All_systems.tsv"
 first=1
@@ -128,11 +128,9 @@ done
 echo "Results saved to $output"
 ```
 
-### 2.2. Statistical associations between defence systems and prophage abundance
+Statistical associations between defence systems and prophage abundance were then managed. Spearman's rank correlations assessed the associations between the combined abundance of selected defence systems and predicted prophage abundance. Poisson generalized linear models (GLMs) assessed the contribution of individual defence system categories.
 
-Spearman's rank correlations assess associations between the combined abundance of selected defence systems and predicted prophage abundance. Poisson generalized linear models (GLMs) assess the contribution of individual defence system categories.
-
-```
+```r
 ####R####
 df <- read.delim("defense_finder_test.txt")
 
