@@ -6,11 +6,8 @@
 
 We first calculated the functional mean GC content for chromosome and plasmid within each genome based on the chromosome-plasmid.txt file deposited in this GitHub repository which gives the GC content of each gene inside each genome.
 
-**Required packages:** `dplyr` and `stats` (included in R).
-
-### i. Data import and preparation
-
 ```r
+####R####
 df <- read.delim("~chromosome-plasmid.txt", dec=",",stringsAsFactors = FALSE)
 # Calculate the mean GC content for each genome and genomic context (chromosome or plasmid)
 gc_mean <- df %>%
