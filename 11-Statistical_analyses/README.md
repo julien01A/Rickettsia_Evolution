@@ -4,7 +4,7 @@
 
 #### Relationships between genome length, MGE content, number of coding genes and GC content 
 
-We used the `global_statsG.txt` file which contains all general genomic metrics and metadata, to performed simple linear regression analyses between total genome length and selected genomic characteristics. We also investigated whether the genomic fractions occupied by specific MGE categories were associated with the overall genomic fraction occupied by MGEs.
+We used the `global_statsG.txt` file which contains all general genomic metrics and metadata, to performed linear regression analyses between total genome length and selected genomic characteristics. We also investigated whether the genomic fractions occupied by specific MGE categories were associated with the overall genomic fraction occupied by MGEs.
 
 | Model | Response variable (Y) | Explanatory variable (X) |
 |---|---|---|
@@ -196,7 +196,7 @@ stats_DNArepair <- global_stats %>%
   )
 ```
 
-We performed a simple linear regression to determine whether DNA repair gene copy number was associated with the genomic fraction occupied by MGEs:
+We performed a linear regression to determine whether DNA repair gene copy number was associated with the genomic fraction occupied by MGEs:
 
 ```r
 ####R####
@@ -243,7 +243,7 @@ stats_DAM <- global_stats %>%
   )
 ```
 
-To determine whether `DAM` abundance was associated with overall `MGE` accumulation or specific `MGE` categories (RAGEs, transposases and putative prophages), we performed four independent simple linear regressions:
+To determine whether `DAM` abundance was associated with overall `MGE` accumulation or specific `MGE` categories (RAGEs, transposases and putative prophages), we performed four independent linear regressions:
 
 | Model | Response variable (Y) | Explanatory variable (X) |
 |---|---|---|
