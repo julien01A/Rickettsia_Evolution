@@ -1,4 +1,4 @@
-1. ASSEMBLING
+## 1. Assembling from a metagenome of a *Carios vespertilionis* tick
   
 ## 2. Genome coverage
 
