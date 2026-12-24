@@ -2,39 +2,6 @@
 
 ## 1. Genomic descriptions and simple correlations
 
-#### Comparison of GC content between genomic chromosomes and plasmids
-
-We first calculated the global functional mean GC content for chromosome and plasmid based on the `chromosome-plasmid.txt` file deposited in this GitHub repository which gives the GC content of each gene inside each genome.
-
-```r
-####R####
-df <- read.delim("~chromosome-plasmid.txt", dec=",",stringsAsFactors = FALSE)
-# Calculate the mean GC content for each genome and genomic context (chromosome or plasmid)
-gc_mean <- df %>%
-  group_by(Strain, genome_context) %>%
-  summarise(
-    mean_GC = mean(GC_content, na.rm = TRUE),
-    n = n(),
-    .groups = "drop"
-  )
-```
-```
-  genome_context mean_GC     n
-1 chromosome        32.1    91
-2 plasmid           33.0   22
-```
-
-We then compared the resulting distributions using a Wilcoxon rank-sum test.
-
-```r
-####R####
-# Compare mean GC content between genomic contexts
-wilcox.test(mean_GC ~ genome_context, data = gc_mean)
-```
-```
-W = 469, p-value = 0.0001162
-```
-
 #### Relationships between genome length, MGE content, number of coding genes and GC content 
 
 We used the `global_statsG.txt` file to performed simple linear regression analyses between total genome length and selected genomic characteristics. We also investigated whether the genomic fractions occupied by specific MGE categories were associated with the overall genomic fraction occupied by MGEs.
@@ -149,6 +116,41 @@ Residual standard error: 2.437 on 89 degrees of freedom
 Multiple R-squared:  0.2194,	Adjusted R-squared:  0.2106 
 F-statistic: 25.01 on 1 and 89 DF,  p-value: 2.841e-06
 ```
+
+#### Comparison of GC content between genomic chromosomes and plasmids
+
+We first calculated the global functional mean GC content for chromosome and plasmid based on the `chromosome-plasmid.txt` file deposited in this GitHub repository which gives the GC content of each gene inside each genome.
+
+```r
+####R####
+df <- read.delim("~chromosome-plasmid.txt", dec=",",stringsAsFactors = FALSE)
+# Calculate the mean GC content for each genome and genomic context (chromosome or plasmid)
+gc_mean <- df %>%
+  group_by(Strain, genome_context) %>%
+  summarise(
+    mean_GC = mean(GC_content, na.rm = TRUE),
+    n = n(),
+    .groups = "drop"
+  )
+```
+```
+  genome_context mean_GC     n
+1 chromosome        32.1    91
+2 plasmid           33.0   22
+```
+
+We then compared the resulting distributions using a Wilcoxon rank-sum test.
+
+```r
+####R####
+# Compare mean GC content between genomic contexts
+wilcox.test(mean_GC ~ genome_context, data = gc_mean)
+```
+```
+W = 469, p-value = 0.0001162
+```
+
+#### MGE and DNA repair repertoire
 
 ## 2. PcoA
 
