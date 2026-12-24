@@ -15,7 +15,7 @@ We performed simple linear regression analyses between total genome length and s
 | m3 | Total MGE length (`MGE_length`) | Total genome length (`Total_genome_length`) |
 | m4 | Total IS-associated transposase length (`Trp_tot_length`) | Total genome length (`Total_genome_length`) |
 | m5 | Genomic fraction occupied by IS-associated transposases (`Trp_fraction_genome`) | Genomic fraction occupied by MGEs (`MGE_fraction`) |
-| m6 | Genomic fraction occupied by RAGE islands (`RAGE_fraction_genome`) | Genomic fraction occupied by MGEs (`MGE_fraction`) |
+| m6 | Genomic fraction occupied by RAGE and RAGE-like islands (`RAGE_fraction_genome`) | Genomic fraction occupied by MGEs (`MGE_fraction`) |
 
 ```r
 ####R####
