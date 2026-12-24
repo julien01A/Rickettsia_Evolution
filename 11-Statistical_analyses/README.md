@@ -4,7 +4,7 @@
 
 #### Comparison of GC content between genomic chromosomes and plasmids
 
-We first calculated the functional mean GC content for chromosome and plasmid within each genome based on the chromosome-plasmid.txt file deposited in this GitHub repository which gives the GC content of each gene inside each genome.
+We first calculated the global functional mean GC content for chromosome and plasmid based on the `chromosome-plasmid.txt` file deposited in this GitHub repository which gives the GC content of each gene inside each genome.
 
 ```r
 ####R####
