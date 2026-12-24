@@ -152,7 +152,7 @@ W = 469, p-value = 0.0001162
 
 #### Relationship between DNA repair gene copy number and MGEs
 
-To investigate whether the abundance of DNA repair genes was associated with MGE accumulation, we examined the relationship between the cumulative copy number of DNA repair genes and the genomic fraction occupied by MGEs. We also independently investigated the relationship between `DNA adenine methylase (DAM)` copy number and the abundance of different MGE categories. Two `.txt` files were used: `DNArepair_copy_number_matrix_complete.txt` which give the complete matrix of DNA repair repertoire for each genome, and the `global_statsG.txt`.
+To investigate whether the abundance of `DNA repair genes` was associated with `MGE` accumulation, we examined the relationship between the cumulative copy number of DNA repair genes and the genomic fraction occupied by MGEs. We also independently investigated the relationship between `DNA adenine methylase (DAM)` copy number and the abundance of different MGE categories. Two `.txt` files were used: `DNArepair_copy_number_matrix_complete.txt` which give the complete matrix of DNA repair repertoire for each genome, and the `global_statsG.txt`.
 
 ```r
 ####R####
