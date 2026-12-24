@@ -16,6 +16,6 @@ This repository accompanies our comparative genomic study of the *Rickettsia–T
 | [06 – Target genes](06-Target_gene_analysis) | Comparative analyses of selected genes and candidate host-interaction functions (cif, BOOM, undecim cluster, etc). |
 | [07 – RAGEs](07-RAGE) | Identification, structural characterisation and evolutionary analyses of Rickettsiales amplified genetic elements (RAGEs). |
 | [08 – Prophages and defence systems](08-Phages_%26_defense) | Identification and comparative analyses of putative prophages and bacterial defence systems. |
-| [09 – Transposases](09-Transposases) | Identification and classification of insertion sequences. |
+| [09 – Transposases and MGE length estimation](09-Transposases%20and%20MGE%20length%20estimation) | Identification and classification of insertion sequences and methodology used to calculate the MGE length. |
 | [10 – Pseudogenes](10-Pseudogenes) | Identification and comparative analyses of pseudogenes. |
 | [11 – Statistical analyses](11-Statistical_analyses) | Statistical and phylogenetically informed comparative analyses. |
