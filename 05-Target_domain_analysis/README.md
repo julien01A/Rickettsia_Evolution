@@ -2,7 +2,7 @@
 
 To identify putative proteins potentially involved in host–symbiont interactions and host modulation, we screened the predicted proteomes for specific protein domains using profile hidden Markov models (HMMs).
 
-HMM searches were performed using `HMMER (v3.4)` (Eddy, 2011, <https://doi.org/10.1371/journal.pcbi.1002195>, <https://github.com/EddyRivasLab/hmmer>) against selected Pfam protein families available through the [InterPro resource](https://www.ebi.ac.uk/interpro/entry/pfam/). Depending on the domain architecture, either the best hit per protein or all detected hits were retained.
+HMM searches were performed using `HMMER (v3.4)` (Eddy, 2011, <https://doi.org/10.1371/journal.pcbi.1002195>, <https://github.com/EddyRivasLab/hmmer>) against selected `Pfam` protein families available through the `InterPro resource` (<https://www.ebi.ac.uk/interpro/entry/pfam/>). Depending on the domain architecture, either the best hit or all detected hits per protein were extracted and compiled into preliminary tables for subsequent filtering (threshold: e-value<0.99) and analysis.
 
 The following protein domains were investigated:
 
@@ -16,7 +16,7 @@ The following protein domains were investigated:
 | High-mobility group (HMG) | PF00505, PF09011, PF14887 |
 | Ribosome-inactivating protein (RIP) | Custom HMM profile (RIP_db.fa)|
 
-For protein domain families represented by multiple Pfam entries, such as tetratricopeptide repeats (TPR), leucine-rich repeats (LRR), and high-mobility group (HMG) domains, the different HMM profiles were concatenated into a single HMM file per domain family:
+For protein domain families represented by multiple `Pfam` entries, such as `tetratricopeptide repeats (TPR)`, `leucine-rich repeats (LRR)`, and `high-mobility group (HMG)` domains, the different HMM profiles were concatenated into a single HMM file per domain family:
 
 ```bash
 ####bash####
@@ -95,6 +95,8 @@ mv "${Final_name}"_* results/
 mkdir Work
 mv Work* Work/
 ```
+
+Note that no `HMG` domain-containing proteins were ultimately detected, suggesting their absence in *Rickettsia* and *Tisiphia*.
 
 ## 2. Identification of proteins containing repeated domains
 
@@ -287,6 +289,8 @@ mv Work* Work/
 mkdir db
 mv "${DATABASE}"* db/
 ```
+
+Note that no `RIP` domains were ultimately detected, suggesting their absence in *Rickettsia* and *Tisiphia*.
 
 ## 5. Further characterization of protein domain architecture
 
