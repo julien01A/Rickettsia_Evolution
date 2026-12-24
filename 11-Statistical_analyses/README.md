@@ -319,7 +319,7 @@ F-statistic: 6.927 on 1 and 84 DF,  p-value: 0.0101
 
 ## 2. Association between genomic characteristics and isolation sources while accounting for phylogenetic relationships
 
-To investigate whether genomic characteristics across *Rickettsia* and *Tisiphia* were associated with isolation sources after accounting for phylogenetic relatedness, we performed phylogenetic generalized least squares (PGLS) analyses for quantitative traits and phylogenetic logistic mixed models (GMMAT) for binary traits. These analyses were complemented by conventional linear models to assess how accounting for phylogenetic relationships affected the observed associations. Three isolation source categories were considered: `non-hematophagous` hosts, `hematophagous` hosts, and `vertebrate` hosts.
+To investigate whether genomic characteristics across *Rickettsia* and *Tisiphia* were associated with isolation sources after accounting for phylogenetic relatedness, we performed phylogenetic generalized least squares (`PGLS`) analyses for quantitative traits and phylogenetic logistic mixed models (`GMMAT`) for binary traits. These analyses were complemented by conventional linear models to assess how accounting for phylogenetic relationships affected the observed associations. Three isolation source categories were considered: `non-hematophagous` hosts, `hematophagous` hosts, and `vertebrate` hosts.
 
 Genomic characteristics and associated metadata were compiled into the `global_statsG.csv` file. The phylogenetic tree corresponding to the analyzed genomes was provided in Newick format (`tree_pruned.nwk`):
 
@@ -333,12 +333,6 @@ library(GMMAT) #v1.5.0
 df <- read.table("global_statsG.csv", header = TRUE, sep = "\t", dec = ",", stringsAsFactors = FALSE)
 # Import the phylogenetic tree
 tree <- read.tree("tree_pruned.nwk")
-```
-
-The phylogenetic tree was midpoint-rooted and multifurcations were resolved into bifurcations. Non-positive branch lengths were replaced with a small positive value (1e-8). Genome identifiers were checked for consistency between the genomic dataset and the phylogenetic tree, and the dataset was reordered to match the order of the tree tips. The isolation source variable was converted into a categorical variable, with non-hematophagous hosts defined as the reference category:
-
-```r
-####R####
 # Root the phylogenetic tree if necessary
 tree <- if (is.rooted(tree)) tree else phangorn::midpoint(tree)
 # Resolve multifurcations and replace non-positive branch lengths
@@ -365,9 +359,9 @@ logit     <- function(p) log(p / (1 - p))
 logit_eps <- function(p) { e <- min(p[p > 0]) / 2; log((p + e) / (1 - p + e)) }
 ```
 
-#### Phylogenetic generalized least squares (PGLS) analyses
+### 2.1. Phylogenetic generalized least squares (PGLS) analyses
 
-To determine whether genomic characteristics differed among isolation sources after accounting for phylogenetic relatedness, we fitted separate Gaussian phylogenetic generalized least squares (PGLS) models using the `phylolm (v2.6.5)` package. Phylogenetic covariance was modeled using `Pagel's lambda (λ)`, which was estimated independently for each genomic characteristic.
+To determine whether genomic characteristics differed among isolation sources after accounting for phylogenetic relatedness, we fitted separate Gaussian `PGLS` models using the `phylolm (v2.6.5)` package. Phylogenetic covariance was modeled using `Pagel's lambda (λ)`, which was estimated independently for each genomic characteristic.
 
 The model can be expressed as follows:
 
@@ -375,7 +369,9 @@ $$
 y = X\beta + \varepsilon
 $$
 
-where: $y$ is the genomic characteristic investigated, $X$ is the design matrix describing isolation source categories, $\beta$ represents the estimated regression coefficients and $\varepsilon$ represents residual variation with a covariance structure determined by the phylogenetic tree and Pagel's lambda.
+where: $y$ is the genomic characteristic investigated, $X$ is the design matrix describing isolation source categories, $\beta$ represents the estimated regression coefficients and $\varepsilon$ represents residual variation with a covariance structure determined by the phylogenetic tree and `Pagel's lambda`.
+
+Pagel's λ ranges from 0 to 1, with values approaching 1 indicating stronger phylogenetic dependence.
 
 16 quantitative genomic characteristics were analyzed independently using the following transformations:
 
@@ -398,7 +394,7 @@ where: $y$ is the genomic characteristic investigated, $X$ is the design matrix 
 | Number of TPR-containing ORFs | `TPR_ORF` | Log(1 + x) |
 | Number of ANK-containing ORFs | `ANK_ORF` | Log(1 + x) |
 
-The occurrence of `RAGE` and `RAGE-like islands` and `putative prophages` was investigated separately using phylogenetic logistic mixed models (`GMMAT`), as described in the following section.
+The occurrence of `RAGE` and `RAGE-like islands`, and `putative prophages` was investigated separately using `GMMAT`, as described in the next section (see later).
 
 For each genomic characteristic, a model including isolation source as an explanatory variable was compared with an intercept-only model using a `likelihood ratio test (LRT)`. Pairwise comparisons were also performed between the three isolation source categories: `hematophagous` versus `non-hematophagous` hosts, `vertebrate` versus `non-hematophagous` hosts, and `vertebrate` versus `hematophagous` hosts.
 
@@ -486,7 +482,7 @@ result <- rbind(
 result
 ```
 
-#### Phylogenetic logistic mixed models (GMMAT) analyses
+### 2.2. Phylogenetic logistic mixed models (GMMAT) analyses
 
 Given the large proportion of genomes lacking `RAGE` and `RAGE-like islands` or `putative prophages`, these genomic characteristics were analyzed as binary traits rather than quantitative traits. This approach aimed to determine whether the occurrence of these MGEs was associated with isolation source after accounting for phylogenetic relatedness. The original quantitative variables were converted into binary variables, with 0 indicating absence and 1 indicating the presence of at least one element.
 
@@ -515,13 +511,15 @@ where: $Y_i$ is the presence or absence of the investigated MGE category in geno
 
 Global associations with isolation source were assessed using a multivariate `Wald chi-square` test. Pairwise comparisons between isolation source categories were performed using `Wald z-tests`.
 
-Phylogenetic dependence was quantified using a parameter denoted as `$\alpha$`, calculated as the proportion of residual variance attributable to the phylogenetically structured random effect on the latent logistic scale:
+Phylogenetic dependence was quantified using the phylogenetic intraclass correlation coefficient (ICC), calculated as the proportion of residual variance attributable to the phylogenetically structured random effect on the latent logistic scale:
 
 $$
-\alpha = \frac{\tau}{\tau + \pi^2/3}
+ICC = \frac{\tau}{\tau + \pi^2/3}
 $$
 
-where `$\tau$` is the estimated phylogenetic variance component and `$\pi^2/3$` is the theoretical residual variance on the latent logistic scale.
+where $\tau$ is the estimated phylogenetic variance component and $\pi^2/3$ is the theoretical residual variance on the latent logistic scale.
+
+The ICC ranges from 0 to 1, with values approaching 1 indicating stronger phylogenetic dependence.
 
 As for the PGLS analyses, an approximate variance decomposition was calculated to estimate the relative contributions of isolation source, phylogenetic dependence, and residual variation. The total variance on the latent scale was estimated as:
 
@@ -533,7 +531,7 @@ where $V_{\mathrm{host}}$ corresponds to the variance of the fitted values assoc
 
 The relative contribution of each component was expressed as a percentage of the total estimated variance.
 
-A custom function was defined to perform phylogenetic logistic mixed model (`GMMAT`) analyses and extract regression coefficients, pairwise comparison p-values, global Wald test statistics and associated p-values, phylogenetic dependence ($\alpha$), and estimated variance components.
+A custom function was defined to perform phylogenetic logistic mixed model (`GMMAT`) analyses and extract regression coefficients, pairwise comparison p-values, global Wald test statistics and associated p-values, phylogenetic dependence (phylogenetic ICC), and estimated variance components.
 
 ```r
 ####R####
@@ -600,7 +598,7 @@ mod_bin <- function(y, df, tree) {
     variable    = nom,
     n           = nrow(d),
     n_exclus    = sum(!ok),
-    alpha       = round(tau / (tau + V_res), 3),
+    ICC       = round(tau / (tau + V_res), 3),
     beta_H      = signif(bH["est"], 3),
     beta_V      = signif(bV["est"], 3),
     p_H_vs_NH   = signif(bH["p"], 3),
@@ -638,9 +636,9 @@ result_complete$p_global_BH <- signif(p.adjust(result_complete$p_global, method 
 result_complete
 ```
 
-Finally, the results of the `PGLS` and `GMMAT` analyses were compiled into the `Supplementary Table 3` containing the following information: type of statistical model (PGLS or GMMAT), global test statistic (likelihood ratio test or Wald chi-square test), global p-value associated with isolation source, Benjamini–Hochberg-adjusted global p-value, estimated relative contributions of isolation source, phylogeny, and residual variation, pairwise comparison p-values between isolation source categories, and estimated phylogenetic dependence (Pagel's $\lambda$ for PGLS or $\alpha$ for GMMAT).
+Finally, the results of the `PGLS` and `GMMAT` analyses were compiled into the `Supplementary Table 3` containing the following information: type of statistical model (PGLS or GMMAT), global test statistic (likelihood ratio test or Wald chi-square test), global p-value associated with isolation source, Benjamini–Hochberg-adjusted global p-value, estimated relative contributions of isolation source, phylogeny, and residual variation, pairwise comparison p-values between isolation source categories, and estimated phylogenetic dependence (Pagel's $\lambda$ for PGLS or ICC for GMMAT).
 
-#### Statistical analyses without accounting for phylogenetic relationships
+### 2.3. Statistical analyses without accounting for phylogenetic relationships
 
 To investigate the associations between genomic characteristics and isolation sources without accounting for phylogenetic relatedness, we fitted linear models. For each genomic characteristic, the full model including isolation source as an explanatory variable was compared with an intercept-only model using an `F-test`. Pairwise comparisons between isolation source categories were also performed, and the proportion of variance explained by isolation source was quantified using the coefficient of determination (`R²`). Unlike the phylogenetic logistic mixed model (GMMAT) analyses, `RAGE` and `RAGE-like islands` and `putative prophages` were here analyzed as quantitative traits using a modified logit transformation (`logit_eps`) and a `log1p` transformation, respectively.
 
@@ -711,11 +709,57 @@ without_phylo
 
 The results were compiled in the `Supplementary Table 2`.
 
-#### Analysis restricted to a subset of 65 phylogenetically closely related genomes
+### 2.4. Analysis restricted to a subset of 65 phylogenetically closely related genomes
 
 To further investigate the associations between genomic characteristics and isolation sources within a more restricted phylogenetic framework, we repeated the analyses on a subset of 65 genomes belonging to eight phylogenetic groups (Spotted Fever, Scapularis, Helvetica, Transitional, Typhus, Canadensis, Adalia, and Belli). For the `PGLS` and `GMMAT`, we used the `phylo-modif-belli.nwk`. The results were compiled in the `Supplementary Table 4`.
 
 ## 3. PcoA
+
+#### 3.1. Comparison of metabolic profiles across phylogenetic groups and isolation sources
+
+To investigate the diversity of metabolic repertoires across *Rickettsia* and *Tisiphia*, we compared genome-level metabolic module profiles using Bray–Curtis dissimilarities. Differences in metabolic profiles were investigated according to phylogenetic group and isolation source.
+
+### Data import and preparation
+
+Metabolic module profiles were extracted from the `FULL_v2_synthesis.txt` file, while phylogenetic group and isolation source information were obtained from the `metadata.txt` file.
+
+The metabolic module matrix was transposed to obtain a genome-by-module matrix. Genome identifiers were matched between the metabolic dataset and the associated metadata, and their ordering was checked before subsequent analyses.
+
+```r
+####R####
+library(dplyr)
+library(tibble)
+library(vegan)
+library(ggplot2)
+library(FSA)
+library(multcompView)
+
+# Import metabolic module profiles
+df <- read.delim("D:/THESE_Julien/Papier_Rickettsia_genomic_evolution/metabolism/FULL_v2_synthesis.txt", stringsAsFactors = FALSE)
+
+# Convert metabolic module values to numeric format
+df[, 4:ncol(df)] <- lapply(df[, 4:ncol(df)], function(x) as.numeric(gsub(",", ".", x)))
+
+# Import genome metadata
+metadata <- read.delim("D:/THESE_Julien/Papier_Rickettsia_genomic_evolution/metabolism/metadata.txt", stringsAsFactors = FALSE)
+
+# Generate a genome-by-module matrix
+mat <- df %>%
+  select(module_name, 4:ncol(df)) %>%
+  column_to_rownames("module_name")
+mat <- as.data.frame(t(mat))
+
+# Match genome identifiers between the metabolic matrix and metadata
+common <- intersect(rownames(mat), metadata$Acro)
+mat_f <- mat[common, ]
+metadata_f <- metadata %>%
+  filter(Acro %in% common) %>%
+  column_to_rownames("Acro")
+
+# Reorder metadata according to the metabolic matrix
+metadata_f <- metadata_f[rownames(mat_f), ]
+stopifnot(all(rownames(mat_f) == rownames(metadata_f)))
+```
 
 ## 4. Other tests
 
