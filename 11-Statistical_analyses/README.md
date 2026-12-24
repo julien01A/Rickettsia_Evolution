@@ -50,6 +50,7 @@ We performed simple linear regression analyses between total genome length and s
 
 ```r
 ####R####
+df <- read.delim("~global_statsG.txt", dec=",",stringsAsFactors = FALSE)
 # Test the relationship between genome length and the number of intact genes
 m1 <- lm(Intact_genes ~ Total_genome_length, data = df)
 summary(m1)
