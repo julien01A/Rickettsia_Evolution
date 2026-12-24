@@ -6,8 +6,6 @@
 
 We performed simple linear regression analyses between total genome length and selected genomic characteristics. We also investigated whether the genomic fractions occupied by specific MGE categories were associated with the overall genomic fraction occupied by MGEs.
 
-### i. Statistical analyses
-
 | Model | Response variable (Y) | Explanatory variable (X) |
 |---|---|---|
 | m1 | Number of intact genes (`Intact_genes`) | Total genome length (`Total_genome_length`) |
