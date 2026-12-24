@@ -1,6 +1,6 @@
 # Statistical analyses
 
-## 1. Genomic descriptions and simple correlations
+## 1. TITRE A TROUVER
 
 #### Relationships between genome length, MGE content, number of coding genes and GC content 
 
@@ -162,7 +162,7 @@ library(stringr)
 # Import the .txt files
 df <- read.delim("~/DNArepair_copy_number_matrix_complete.txt", stringsAsFactors = FALSE)
 df$full_name <- str_trim(str_remove(df$full_name, "\\s*\\[.*?\\]"))
-global_stats <- read.delim("~/global_stats.txt", dec = ",",stringsAsFactors = FALSE, check.names = FALSE)
+global_stats <- read.delim("~/global_statsG.txt", dec = ",",stringsAsFactors = FALSE, check.names = FALSE)
 ```
 
 First, to investigate whether the abundance of `DNA repair genes` was associated with `MGE` accumulation, we calculated the cumulative copy number of genes belonging to three major DNA repair categories: (i) `Base excision repair (BER)`, `Mismatch repair (MMR)`, and `Nucleotide excision repair (NER)`. The `DNA adenine methylases (DAM)` were excluded from this analysis and investigated separately.
@@ -317,8 +317,403 @@ Multiple R-squared:  0.07618,	Adjusted R-squared:  0.06519
 F-statistic: 6.927 on 1 and 84 DF,  p-value: 0.0101
 ```
 
-## 2. Phylogenetic generalized least squares (PGLS) and Phylogenetic logistic mixed models (GMMAT)
+## 2. Association between genomic characteristics and isolation sources while accounting for phylogenetic relationships
 
+To investigate whether genomic characteristics across *Rickettsia* and *Tisiphia* were associated with isolation sources after accounting for phylogenetic relatedness, we performed phylogenetic generalized least squares (PGLS) analyses for quantitative traits and phylogenetic logistic mixed models (GMMAT) for binary traits. These analyses were complemented by conventional linear models to assess how accounting for phylogenetic relationships affected the observed associations. Three isolation source categories were considered: `non-hematophagous` hosts, `hematophagous` hosts, and `vertebrate` hosts.
+
+Genomic characteristics and associated metadata were compiled into the `global_statsG.csv` file. The phylogenetic tree corresponding to the analyzed genomes was provided in Newick format (`tree_pruned.nwk`):
+
+```r
+####R####
+library(ape) #v5.8
+library(phangorn) #v2.12.1
+library(phylolm) #v2.6.5
+library(GMMAT) #v1.5.0
+# Import genomic characteristics and associated metadata
+df <- read.table("global_statsG.csv", header = TRUE, sep = "\t", dec = ",", stringsAsFactors = FALSE)
+# Import the phylogenetic tree
+tree <- read.tree("tree_pruned.nwk")
+```
+
+The phylogenetic tree was midpoint-rooted and multifurcations were resolved into bifurcations. Non-positive branch lengths were replaced with a small positive value (1e-8). Genome identifiers were checked for consistency between the genomic dataset and the phylogenetic tree, and the dataset was reordered to match the order of the tree tips. The isolation source variable was converted into a categorical variable, with non-hematophagous hosts defined as the reference category:
+
+```r
+####R####
+# Root the phylogenetic tree if necessary
+tree <- if (is.rooted(tree)) tree else phangorn::midpoint(tree)
+# Resolve multifurcations and replace non-positive branch lengths
+tree <- multi2di(tree)
+tree$edge.length[tree$edge.length <= 0] <- 1e-8
+# Check consistency between genome identifiers and phylogenetic tree tips
+stopifnot(setequal(df$Acro, tree$tip.label))
+# Reorder the genomic dataset according to the phylogenetic tree
+rownames(df) <- df$Acro
+df <- df[tree$tip.label, ]
+stopifnot(identical(rownames(df), tree$tip.label))
+# Define isolation source categories and the reference category
+df$Host_category2 <- factor(df$Host_category2,levels = c("Non_Hematophageous","Hematophageous","vertebrate"))
+# Check the number of genomes per isolation source category
+table(df$Host_category2)
+```
+
+Depending on their distributions and numerical properties (see the `histogrammes_global_statsG.pdf` file attached to this GitHub repository), genomic variables were analyzed either without transformation or after logarithmic or logit transformation.
+
+```r
+####R####
+# Define logit transformation functions
+logit     <- function(p) log(p / (1 - p))
+logit_eps <- function(p) { e <- min(p[p > 0]) / 2; log((p + e) / (1 - p + e)) }
+```
+
+#### Phylogenetic generalized least squares (PGLS) analyses
+
+To determine whether genomic characteristics differed among isolation sources after accounting for phylogenetic relatedness, we fitted separate Gaussian phylogenetic generalized least squares (PGLS) models using the `phylolm (v2.6.5)` package. Phylogenetic covariance was modeled using `Pagel's lambda (λ)`, which was estimated independently for each genomic characteristic.
+
+The model can be expressed as follows:
+
+$$
+y = X\beta + \varepsilon
+$$
+
+where: $y$ is the genomic characteristic investigated, $X$ is the design matrix describing isolation source categories, $\beta$ represents the estimated regression coefficients and $\varepsilon$ represents residual variation with a covariance structure determined by the phylogenetic tree and Pagel's lambda.
+
+16 quantitative genomic characteristics were analyzed independently using the following transformations:
+
+| Genomic characteristic | Variable | Transformation |
+|---|---|---|
+| Total genome length | `Total_genome_length` | Log10 |
+| Number of pseudogenes | `nb_pseudogenes` | Natural logarithm |
+| Number of intact genes | `Intact_genes` | Natural logarithm |
+| Total number of genes | `Total_genes` | Natural logarithm |
+| Functional coding sequence length | `coding_functional_length` | Natural logarithm |
+| Intergenic sequence length | `intergenic_length` | Natural logarithm |
+| Total MGE length | `MGE_length` | Natural logarithm |
+| Number of IS-associated transposases | `nb_Trp` | Natural logarithm |
+| GC content | `GC` | Logit |
+| Proportion of pseudogenes | `proportion_pseudogenes` | Logit |
+| Number of putative virulence genes | `nb_virulence` | None |
+| Genomic fraction occupied by MGEs | `MGE_fraction` | Logit |
+| Genomic fraction occupied by IS-associated transposases | `Trp_fraction_genome` | Natural logarithm |
+| Number of LRR-containing ORFs | `LRR_ORF` | Log(1 + x) |
+| Number of TPR-containing ORFs | `TPR_ORF` | Log(1 + x) |
+| Number of ANK-containing ORFs | `ANK_ORF` | Log(1 + x) |
+
+The occurrence of `RAGE` and `RAGE-like islands` and `putative prophages` was investigated separately using phylogenetic logistic mixed models (`GMMAT`), as described in the following section.
+
+For each genomic characteristic, a model including isolation source as an explanatory variable was compared with an intercept-only model using a `likelihood ratio test (LRT)`. Pairwise comparisons were also performed between the three isolation source categories: `hematophagous` versus `non-hematophagous` hosts, `vertebrate` versus `non-hematophagous` hosts, and `vertebrate` versus `hematophagous` hosts.
+
+A custom function was defined to perform `PGLS` analyses and extract the estimated `Pagel's lambda`, regression coefficients, pairwise comparison p-values, and global p-value associated with isolation source. An approximate variance decomposition was also calculated to estimate the relative contributions of isolation source, phylogenetic covariance, and residual variation:
+
+```r
+####R####
+# Define a function to perform PGLS analyses
+# y: response variable
+# df: genomic dataset
+# tree: phylogenetic tree
+mod1 <- function(y, df, tree) {
+  nom <- paste(deparse(substitute(y)), collapse = "")
+  # Exclude non-finite response values and prune the phylogenetic tree accordingly
+  ok <- is.finite(y)
+  if (any(!ok)) {
+    tree <- drop.tip(tree, rownames(df)[!ok])
+    y    <- y[ok]
+    df   <- df[ok, , drop = FALSE]
+  }
+  d <- df
+  d$y <- y
+  # Fit the full and intercept-only phylogenetic models
+  m1 <- phylolm(y ~ Host_category2, data = d, phy = tree, model = "lambda")
+  m0 <- phylolm(y ~ 1,              data = d, phy = tree, model = "lambda")
+  # Fit the same model using hematophagous hosts as the reference category
+  # This allows the comparison between vertebrate and hematophagous hosts
+  d2 <- d
+  d2$Host_category2 <- relevel(d$Host_category2, ref = "Hematophageous")
+  m2 <- phylolm(y ~ Host_category2, data = d2, phy = tree, model = "lambda")
+  # Perform a likelihood ratio test to assess the overall association with isolation source
+  LRT <- as.numeric(2 * (logLik(m1) - logLik(m0)))
+  p   <- pchisq(LRT, df = 2, lower.tail = FALSE)
+  # Extract Pagel's lambda and calculate approximate variance components
+  lam     <- m1$optpar
+  h       <- mean(node.depth.edgelength(tree)[1:Ntip(tree)])
+  f       <- as.numeric(model.matrix(~ Host_category2, data = d) %*% coef(m1))
+  V_hote  <- mean((f - mean(f))^2)
+  V_phylo <- lam       * m1$sigma2 * h
+  V_res   <- (1 - lam) * m1$sigma2 * h
+  V_tot   <- V_hote + V_phylo + V_res
+  # Extract model coefficients and associated p-values
+  co  <- summary(m1)$coefficients
+  co2 <- summary(m2)$coefficients
+  # Compile the results into a summary table
+  data.frame(
+    variable    = nom,
+    n           = nrow(d),
+    n_exclus    = sum(!ok),
+    lambda      = round(lam, 3),
+    beta_H      = signif(co["Host_category2Hematophageous", "Estimate"], 3),
+    beta_V      = signif(co["Host_category2vertebrate", "Estimate"], 3),
+    p_H_vs_NH   = signif(co["Host_category2Hematophageous", "p.value"], 3),
+    p_V_vs_NH   = signif(co["Host_category2vertebrate", "p.value"], 3),
+    p_H_vs_V    = signif(co2["Host_category2vertebrate", "p.value"], 3),
+    LRT         = round(LRT, 2),
+    p_global    = signif(p, 3),
+    part_hote   = round(100 * V_hote  / V_tot, 1),
+    part_phylo  = round(100 * V_phylo / V_tot, 1),
+    part_residu = round(100 * V_res   / V_tot, 1),
+    alerte      = ifelse(lam > 0.99, "lambda proche de 1 : instable", ""),
+    row.names   = NULL
+  )
+}
+
+# Perform PGLS analyses for each quantitative genomic characteristic
+result <- rbind(
+  mod1(log10(df$Total_genome_length),df, tree),
+  mod1(log(df$nb_pseudogenes),df, tree),
+  mod1(log(df$Intact_genes),df, tree),
+  mod1(log(df$Total_genes),df, tree),
+  mod1(log(df$coding_functional_length), df, tree),
+  mod1(log(df$intergenic_length),df, tree),
+  mod1(log(df$MGE_length), df, tree),
+  mod1(log(df$nb_Trp), df, tree),
+  mod1(logit(df$GC), df, tree),
+  mod1(logit(df$proportion_pseudogenes),df, tree),
+  mod1(df$nb_virulence, df, tree),
+  mod1(logit(df$MGE_fraction), df, tree),
+  mod1(log(df$Trp_fraction_genome), df, tree),
+  mod1(log1p(df$LRR_ORF), df, tree),
+  mod1(log1p(df$TPR_ORF), df, tree),
+  mod1(log1p(df$ANK_ORF), df, tree)
+)
+result
+```
+
+#### Phylogenetic logistic mixed models (GMMAT) analyses
+
+Given the large proportion of genomes lacking `RAGE` and `RAGE-like islands` or `putative prophages`, these genomic characteristics were analyzed as binary traits rather than quantitative traits. This approach aimed to determine whether the occurrence of these MGEs was associated with isolation source after accounting for phylogenetic relatedness. The original quantitative variables were converted into binary variables, with 0 indicating absence and 1 indicating the presence of at least one element.
+
+| Genomic characteristic | Original variable | Transformation |
+|---|---|---|
+| Occurrence of RAGE and RAGE-like islands | `RAGEsl_fraction_genome` | Binarization (0 vs. > 0) |
+| Occurrence of putative prophages | `predicted_number_phage_PHASTEST` | Binarization (0 vs. > 0) |
+
+Phylogenetic logistic mixed models were fitted using the `GMMAT (v1.5.0)` package. Isolation source was included as a fixed effect, while phylogenetic relatedness was accounted for through a phylogenetically structured random effect.
+
+The model can be expressed as follows:
+
+$$
+Y_i \sim \mathrm{Bernoulli}(p_i)
+$$
+
+$$
+\mathrm{logit}(p_i) = X_i\beta + u_i
+$$
+
+$$
+u \sim \mathcal{N}(0,\tau A)
+$$
+
+where: $Y_i$ is the presence or absence of the investigated MGE category in genome $i$, $p_i$ is the probability of occurrence of the investigated MGE category, $X_i$ describes the isolation source of genome $i$, $\beta$ represents the estimated regression coefficients, $u_i$ represents the phylogenetically structured random effect, $\tau$ is the phylogenetic variance component, and $A$ is the phylogenetic correlation matrix derived from the phylogenetic tree.
+
+Global associations with isolation source were assessed using a multivariate `Wald chi-square` test. Pairwise comparisons between isolation source categories were performed using `Wald z-tests`.
+
+Phylogenetic dependence was quantified using a parameter denoted as `$\alpha$`, calculated as the proportion of residual variance attributable to the phylogenetically structured random effect on the latent logistic scale:
+
+$$
+\alpha = \frac{\tau}{\tau + \pi^2/3}
+$$
+
+where `$\tau$` is the estimated phylogenetic variance component and `$\pi^2/3$` is the theoretical residual variance on the latent logistic scale.
+
+As for the PGLS analyses, an approximate variance decomposition was calculated to estimate the relative contributions of isolation source, phylogenetic dependence, and residual variation. The total variance on the latent scale was estimated as:
+
+$$
+V_{\mathrm{total}} = V_{\mathrm{host}} + V_{\mathrm{phylo}} + V_{\mathrm{res}}
+$$
+
+where $V_{\mathrm{host}}$ corresponds to the variance of the fitted values associated with isolation source, $V_{\mathrm{phylo}} = \tau$, and $V_{\mathrm{res}} = \pi^2/3$. 
+
+The relative contribution of each component was expressed as a percentage of the total estimated variance.
+
+A custom function was defined to perform phylogenetic logistic mixed model (`GMMAT`) analyses and extract regression coefficients, pairwise comparison p-values, global Wald test statistics and associated p-values, phylogenetic dependence ($\alpha$), and estimated variance components.
+
+```r
+####R####
+# Define a function to perform phylogenetic logistic mixed model (GMMAT) analyses
+# y: binary response variable
+# df: genomic dataset
+# tree: phylogenetic tree
+mod_bin <- function(y, df, tree) {
+  nom <- paste(deparse(substitute(y)), collapse = "")
+  # Exclude non-finite response values and prune the phylogenetic tree accordingly
+  ok <- is.finite(y)
+  if (any(!ok)) {
+    tree <- drop.tip(tree, rownames(df)[!ok])
+    y    <- y[ok]
+    df   <- df[ok, , drop = FALSE]
+  }
+  d      <- df
+  d$y    <- y
+  d$Acro <- rownames(d)
+  # Generate and reorder the phylogenetic correlation matrix
+  A <- ape::vcv.phylo(tree, corr = TRUE)
+  A <- A[d$Acro, d$Acro]
+  # Define hematophagous hosts as an alternative reference category
+  d2 <- d
+  d2$Host_category2 <- relevel(d$Host_category2, ref = "Hematophageous")
+  # Fit phylogenetic logistic mixed models
+  m1 <- glmmkin(y ~ Host_category2, data = d,  kins = A, id = "Acro",
+                family = binomial(link = "logit"))
+  m2 <- glmmkin(y ~ Host_category2, data = d2, kins = A, id = "Acro",
+                family = binomial(link = "logit"))
+  # Assign coefficient names using the corresponding design matrices
+  nms             <- colnames(model.matrix(~ Host_category2, data = d))
+  names(m1$coefficients) <- nms
+  dimnames(m1$cov)       <- list(nms, nms)
+  nms2            <- colnames(model.matrix(~ Host_category2, data = d2))
+  names(m2$coefficients) <- nms2
+  dimnames(m2$cov)       <- list(nms2, nms2)
+  # Define a function to extract coefficients and calculate Wald z-test p-values
+  pval <- function(m, nm) {
+    i <- which(names(m$coefficients) == nm)
+    if (length(i) == 0) return(c(est = NA, p = NA))
+    z <- m$coefficients[i] / sqrt(m$cov[i, i])
+    c(est = unname(m$coefficients[i]), p = unname(2 * pnorm(-abs(z))))
+  }
+  # Perform pairwise comparisons between isolation source categories
+  bH  <- pval(m1, "Host_category2Hematophageous")
+  bV  <- pval(m1, "Host_category2vertebrate")
+  bVH <- pval(m2, "Host_category2vertebrate")
+  # Perform a global multivariate Wald chi-square test
+  idx  <- which(names(m1$coefficients) %in%
+                c("Host_category2Hematophageous", "Host_category2vertebrate"))
+  b    <- m1$coefficients[idx]
+  V    <- m1$cov[idx, idx, drop = FALSE]
+  khi2 <- as.numeric(t(b) %*% solve(V) %*% b)
+  p    <- pchisq(khi2, df = length(idx), lower.tail = FALSE)
+  # Extract phylogenetic variance and calculate approximate variance components
+  tau     <- m1$theta[length(m1$theta)]
+  f       <- as.numeric(model.matrix(~ Host_category2, data = d) %*% m1$coefficients)
+  V_hote  <- mean((f - mean(f))^2)
+  V_res   <- pi^2 / 3
+  V_tot   <- V_hote + tau + V_res
+  # Compile the results into a summary table
+  data.frame(
+    variable    = nom,
+    n           = nrow(d),
+    n_exclus    = sum(!ok),
+    alpha       = round(tau / (tau + V_res), 3),
+    beta_H      = signif(bH["est"], 3),
+    beta_V      = signif(bV["est"], 3),
+    p_H_vs_NH   = signif(bH["p"], 3),
+    p_V_vs_NH   = signif(bV["p"], 3),
+    p_H_vs_V    = signif(bVH["p"], 3),
+    Wald_chi2   = round(khi2, 2),
+    p_global    = signif(p, 3),
+    part_hote   = round(100 * V_hote / V_tot, 1),
+    part_phylo  = round(100 * tau    / V_tot, 1),
+    part_residu = round(100 * V_res  / V_tot, 1),
+    row.names   = NULL
+  )
+}
+```
+
+Then, the phylogenetic logistic mixed model function was applied independently to the occurrence of `RAGE` and `RAGE-like islands`, and `putative prophages`:
+
+```r
+####R####
+rage <- mod_bin(as.integer(df$RAGEsl_fraction_genome > 0), df, tree)
+pnpp <- mod_bin(as.integer(df$predicted_number_phage_PHASTEST > 0), df, tree)
+# Combine the results of the two phylogenetic logistic mixed models
+result_GMMAT <- rbind(rage, pnpp)
+result_GMMAT
+```
+
+#### Summary of phylogenetic model results and correction for multiple testing
+
+Global p-values obtained from the `PGLS` and `GMMAT` analyses were adjusted for multiple testing using the `Benjamini–Hochberg (BH)` procedure.
+
+```r
+####R####
+# Adjust global p-values for multiple testing
+result_complete$p_global_BH <- signif(p.adjust(result_complete$p_global, method = "BH"), 3)
+result_complete
+```
+
+Finally, the results of the `PGLS` and `GMMAT` analyses were compiled into the `Supplementary Table 3` containing the following information: type of statistical model (PGLS or GMMAT), global test statistic (likelihood ratio test or Wald chi-square test), global p-value associated with isolation source, Benjamini–Hochberg-adjusted global p-value, estimated relative contributions of isolation source, phylogeny, and residual variation, pairwise comparison p-values between isolation source categories, and estimated phylogenetic dependence (Pagel's $\lambda$ for PGLS or $\alpha$ for GMMAT).
+
+#### Statistical analyses without accounting for phylogenetic relationships
+
+To investigate the associations between genomic characteristics and isolation sources without accounting for phylogenetic relatedness, we fitted linear models. For each genomic characteristic, the full model including isolation source as an explanatory variable was compared with an intercept-only model using an `F-test`. Pairwise comparisons between isolation source categories were also performed, and the proportion of variance explained by isolation source was quantified using the coefficient of determination (`R²`). Unlike the phylogenetic logistic mixed model (GMMAT) analyses, `RAGE` and `RAGE-like islands` and `putative prophages` were here analyzed as quantitative traits using a modified logit transformation (`logit_eps`) and a `log1p` transformation, respectively.
+
+```r
+# Define a function to perform linear regressions without phylogenetic correction
+# y: response variable
+# df: genomic dataset
+mod0 <- function(y, df) {
+  d <- df
+  d$y <- y
+  # Fit the full and intercept-only linear models
+  m1 <- lm(y ~ Host_category2, data = d)
+  m0 <- lm(y ~ 1,              data = d)
+  # Fit the same model using hematophagous hosts as the reference category
+  # This allows the comparison between vertebrate and hematophagous hosts
+  d2 <- d
+  d2$Host_category2 <- relevel(d$Host_category2, ref = "Hematophageous")
+  m2 <- lm(y ~ Host_category2, data = d2)
+  # Extract regression coefficients and perform an F-test
+  co  <- summary(m1)$coefficients
+  co2 <- summary(m2)$coefficients
+  a   <- anova(m0, m1)
+  # Compile the results into a summary table
+  data.frame(
+    variable  = paste(deparse(substitute(y)), collapse = ""),
+    p_global  = signif(a$`Pr(>F)`[2], 3),
+    R2_pct    = round(100 * summary(m1)$r.squared, 1),
+    beta_H    = signif(co["Host_category2Hematophageous", 1], 3),
+    beta_V    = signif(co["Host_category2vertebrate", 1], 3),
+    p_H_vs_NH = signif(co["Host_category2Hematophageous", 4], 3),
+    p_V_vs_NH = signif(co["Host_category2vertebrate", 4], 3),
+    p_H_vs_V  = signif(co2["Host_category2vertebrate", 4], 3),
+    row.names = NULL
+  )
+}
+```
+
+The linear model function was applied independently to 18 quantitative genomic characteristics using the following transformations:
+
+```r
+# Define logit transformation functions
+logit     <- function(p) log(p / (1 - p))
+logit_eps <- function(p) { e <- min(p[p > 0]) / 2; log((p + e) / (1 - p + e)) }
+
+# Perform linear regression analyses for each genomic characteristic
+without_phylo <- rbind(
+  mod0(log10(df$Total_genome_length),df),
+  mod0(log(df$nb_pseudogenes),df),
+  mod0(log(df$Intact_genes),df),
+  mod0(log(df$Total_genes),df),
+  mod0(log(df$coding_functional_length),df),
+  mod0(log(df$intergenic_length),df),
+  mod0(log(df$MGE_length),df),
+  mod0(log(df$nb_Trp),df),
+  mod0(logit(df$GC),df),
+  mod0(logit(df$proportion_pseudogenes),df),
+  mod0(df$nb_virulence,df),
+  mod0(logit(df$MGE_fraction),df),
+  mod0(logit(df$Trp_fraction_genome),df),
+  mod0(log1p(df$LRR_ORF),df),
+  mod0(log1p(df$TPR_ORF),df),
+  mod0(log1p(df$ANK_ORF),df),
+  mod0(logit_eps(df$RAGEsl_fraction_genome), df),
+  mod0(log1p(df$predicted_number_phage_PHASTEST), df)
+)
+without_phylo
+```
+
+The results were compiled in the `Supplementary Table 2`.
+
+#### Analysis restricted to a subset of 65 phylogenetically closely related genomes
+
+To further investigate the associations between genomic characteristics and isolation sources within a more restricted phylogenetic framework, we repeated the analyses on a subset of 65 genomes belonging to eight phylogenetic groups (Spotted Fever, Scapularis, Helvetica, Transitional, Typhus, Canadensis, Adalia, and Belli). For the `PGLS` and `GMMAT`, we used the `phylo-modif-belli.nwk`. The results were compiled in the `Supplementary Table 4`.
 
 ## 3. PcoA
 
