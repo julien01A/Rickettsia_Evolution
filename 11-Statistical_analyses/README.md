@@ -717,9 +717,7 @@ To further investigate the associations between genomic characteristics and isol
 
 #### 3.1. Comparison of metabolic profiles across phylogenetic groups and isolation sources
 
-To investigate the diversity of metabolic repertoires across *Rickettsia* and *Tisiphia*, we compared genome-level metabolic module profiles using Bray–Curtis dissimilarities. Differences in metabolic profiles were investigated according to phylogenetic group and isolation source.
-
-Metabolic module profiles were extracted from the `FULL_v2_synthesis.txt` file, while phylogenetic group and isolation source information were obtained from the `metadata.txt` file. The metabolic module matrix was transposed to obtain a genome-by-module matrix. Genome identifiers were matched between the metabolic dataset and the associated metadata, and their ordering was checked before subsequent analyses.
+To investigate the diversity of metabolic repertoires across *Rickettsia* and *Tisiphia*, we compared genome-level metabolic module profiles using `Bray–Curtis` dissimilarities. Differences in metabolic profiles were investigated according to phylogenetic group and isolation source. To this end, metabolic module profiles were extracted from the `FULL_v2_synthesis.txt` file (obtained from KEGG analyses, see section [04](../04-Patwhays_with_KEGG), while phylogenetic group and isolation source information were obtained from the `metadata.txt` file. The metabolic module matrix was transposed to obtain a genome-by-module matrix. Genome identifiers were matched between the metabolic dataset and the associated metadata, and their ordering was checked before subsequent analyses.
 
 ```r
 ####R####
