@@ -317,9 +317,10 @@ Multiple R-squared:  0.07618,	Adjusted R-squared:  0.06519
 F-statistic: 6.927 on 1 and 84 DF,  p-value: 0.0101
 ```
 
-## 2. PcoA
+## 2. Phylogenetic generalized least squares (PGLS) and Phylogenetic logistic mixed models (GMMAT)
 
-## 3. Phylogenetic generalized least squares (PGLS) and Phylogenetic logistic mixed models (GMMAT)
+
+## 3. PcoA
 
 ## 4. Other tests
 
