@@ -4,7 +4,7 @@
 
 #### Relationships between genome length, MGE content, number of coding genes and GC content 
 
-We used the `global_statsG.txt` file to performed simple linear regression analyses between total genome length and selected genomic characteristics. We also investigated whether the genomic fractions occupied by specific MGE categories were associated with the overall genomic fraction occupied by MGEs.
+We used the `global_statsG.txt` file which contains all general genomic metrics and metadata, to performed simple linear regression analyses between total genome length and selected genomic characteristics. We also investigated whether the genomic fractions occupied by specific MGE categories were associated with the overall genomic fraction occupied by MGEs.
 
 | Model | Response variable (Y) | Explanatory variable (X) |
 |---|---|---|
@@ -150,7 +150,172 @@ wilcox.test(mean_GC ~ genome_context, data = gc_mean)
 W = 469, p-value = 0.0001162
 ```
 
-#### MGE and DNA repair repertoire
+#### Relationship between DNA repair gene copy number and MGEs
+
+To investigate whether the abundance of DNA repair genes was associated with MGE accumulation, we examined the relationship between the cumulative copy number of DNA repair genes and the genomic fraction occupied by MGEs. We also independently investigated the relationship between `DNA adenine methylase (DAM)` copy number and the abundance of different MGE categories. Two `.txt` files were used: `DNArepair_copy_number_matrix_complete.txt` which give the complete matrix of DNA repair repertoire for each genome, and the `global_statsG.txt`.
+
+```r
+####R####
+library(dplyr)
+library(ggplot2)
+library(stringr)
+# Import the .txt files
+df <- read.delim("~/DNArepair_copy_number_matrix_complete.txt", stringsAsFactors = FALSE)
+df$full_name <- str_trim(str_remove(df$full_name, "\\s*\\[.*?\\]"))
+global_stats <- read.delim("~/global_stats.txt", dec = ",",stringsAsFactors = FALSE, check.names = FALSE)
+```
+
+First, to investigate whether the abundance of `DNA repair genes` was associated with `MGE` accumulation, we calculated the cumulative copy number of genes belonging to three major DNA repair categories: (i) `Base excision repair (BER)`, `Mismatch repair (MMR)`, and `Nucleotide excision repair (NER)`. The `DNA adenine methylases (DAM)` were excluded from this analysis and investigated separately.
+
+We start to calculate the cumulative DNA repair gene copy number for the three categories:
+
+```r
+####R####
+# Select the three major DNA repair categories
+categories_keep <- c("Glycosylases and Base Excision Repair (BER)", "Mismatch Repair (MMR)","Nucleotide Excision Repair (NER)")
+# Retain the selected categories and exclude DNA adenine methylases
+df_no_DAM <- df %>%
+  filter(Category %in% categories_keep,
+         subcategory != "DNA adenine methylase")
+# Extract the gene copy number matrix
+mat_no_DAM <- df_no_DAM %>%
+  select(-Category, -subcategory, -abb, -full_name, -Knumber) %>%
+  as.data.frame()
+rownames(mat_no_DAM) <- df_no_DAM$Knumber
+mat_no_DAM <- mat_no_DAM %>%
+  mutate(across(everything(), as.numeric))
+# Calculate the cumulative DNA repair gene copy number per genome
+DNArepair_sum <- colSums(mat_no_DAM, na.rm = TRUE)
+DNArepair_stats <- data.frame(Acro = names(DNArepair_sum), DNArepair_count = as.numeric(DNArepair_sum))
+# Merge DNA repair gene copy numbers with MGE fractions
+stats_DNArepair <- global_stats %>%
+  select(Acro, MGE_fraction) %>%
+  inner_join(
+    DNArepair_stats,
+    by = "Acro"
+  )
+```
+
+We performed a simple linear regression to determine whether DNA repair gene copy number was associated with the genomic fraction occupied by MGEs:
+
+```r
+####R####
+model <- lm(DNArepair_count ~ MGE_fraction, data = stats_DNArepair)
+summary(model)
+```
+```
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-3.5642 -0.4901 -0.3252  0.5311  3.6526 
+Coefficients:
+             Estimate Std. Error t value Pr(>|t|)    
+(Intercept)   18.3169     0.1722 106.400   <2e-16 ***
+MGE_fraction   1.5795     1.1243   1.405    0.164    
+---
+Residual standard error: 1.198 on 84 degrees of freedom
+Multiple R-squared:  0.02295,	Adjusted R-squared:  0.01132 
+F-statistic: 1.973 on 1 and 84 DF,  p-value: 0.1638
+```
+
+Then, we investigate whether `DAM` abundance was associated with `MGE` accumulation:
+
+```r
+####R####
+# Select DNA adenine methylases from the complete dataset
+dam_df <- df %>%
+  filter(subcategory == "DNA adenine methylase")
+# Calculate the cumulative DAM copy number per genome
+DAM_sum <- dam_df %>%
+  select(-Category, -subcategory, -abb, -full_name, -Knumber) %>%
+  mutate(across(everything(), as.numeric)) %>%
+  colSums(na.rm = TRUE)
+DAM_stats <- data.frame(Acro = names(DAM_sum),DNA_adenine_methylase_copy_number = as.numeric(DAM_sum))
+# Merge DAM copy numbers with MGE-associated genomic characteristics
+stats_DAM <- global_stats %>%
+  select(Acro,
+         MGE_fraction,
+         RAGEsl_fraction_genome,
+         predicted_number_phage_PHASTEST,
+         Trp_fraction_genome) %>%
+  inner_join(
+    DAM_stats,
+    by = "Acro"
+  )
+```
+
+To determine whether `DAM` abundance was associated with overall `MGE` accumulation or specific `MGE` categories (RAGEs, transposases and putative prophages), we performed four independent simple linear regressions:
+
+| Model | Response variable (Y) | Explanatory variable (X) |
+|---|---|---|
+| model_DAM_MGE | DAM copy number | Total MGE fraction |
+| model_DAM_RAGE | DAM copy number | RAGE and RAGE-like island fraction |
+| model_DAM_phage | DAM copy number | Number of putative prophages |
+| model_DAM_Trp | DAM copy number | IS-associated transposase fraction |
+
+```r
+####R####
+model_DAM_MGE <- lm(DNA_adenine_methylase_copy_number ~ MGE_fraction, data = stats_DAM)
+summary(model_DAM_MGE)
+model_DAM_RAGE <- lm(DNA_adenine_methylase_copy_number ~ RAGEsl_fraction_genome, data = stats_DAM)
+summary(model_DAM_RAGE)
+model_DAM_phage <- lm(DNA_adenine_methylase_copy_number ~ predicted_number_phage_PHASTEST, data = stats_DAM)
+summary(model_DAM_phage)
+model_DAM_Trp <- lm(DNA_adenine_methylase_copy_number ~ Trp_fraction_genome, data = stats_DAM)
+summary(model_DAM_Trp)
+```
+```
+#model_DAM_MGE
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-4.3371 -1.1338 -0.1583  0.7449  6.3233 
+Coefficients:
+             Estimate Std. Error t value Pr(>|t|)    
+(Intercept)    1.1052     0.2579   4.285 4.84e-05 ***
+MGE_fraction   7.8102     1.6846   4.636 1.29e-05 ***
+---
+Residual standard error: 1.795 on 84 degrees of freedom
+Multiple R-squared:  0.2038,	Adjusted R-squared:  0.1943 
+F-statistic:  21.5 on 1 and 84 DF,  p-value: 1.288e-05
+
+#model_DAM_RAGE
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-3.7731 -0.7623 -0.2180  0.4471  5.0955 
+Coefficients:
+                       Estimate Std. Error t value Pr(>|t|)    
+(Intercept)              0.7623     0.1968   3.874 0.000211 ***
+RAGEsl_fraction_genome  34.8334     3.7942   9.181 2.57e-14 ***
+---
+Residual standard error: 1.422 on 84 degrees of freedom
+Multiple R-squared:  0.5008,	Adjusted R-squared:  0.4949 
+F-statistic: 84.28 on 1 and 84 DF,  p-value: 2.568e-14
+
+#model_DAM_phage
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-3.5189 -1.4452 -0.4452  0.8451  7.5548 
+Coefficients:
+                                Estimate Std. Error t value Pr(>|t|)    
+(Intercept)                       1.4452     0.2278   6.345 1.07e-08 ***
+predicted_number_phage_PHASTEST   0.6912     0.1713   4.035  0.00012 ***
+---
+Residual standard error: 1.842 on 84 degrees of freedom
+Multiple R-squared:  0.1623,	Adjusted R-squared:  0.1524 
+F-statistic: 16.28 on 1 and 84 DF,  p-value: 0.00012
+
+#model_DAM_Trp
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-3.7728 -1.5368 -0.5384  0.7474  6.9894 
+Coefficients:
+                    Estimate Std. Error t value Pr(>|t|)    
+(Intercept)           1.5167     0.2534   5.986 5.11e-08 ***
+Trp_fraction_genome   5.8402     2.2190   2.632   0.0101 *  
+---
+Residual standard error: 1.934 on 84 degrees of freedom
+Multiple R-squared:  0.07618,	Adjusted R-squared:  0.06519 
+F-statistic: 6.927 on 1 and 84 DF,  p-value: 0.0101
+```
 
 ## 2. PcoA
 
