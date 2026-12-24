@@ -1,6 +1,6 @@
 # Statistical analyses
 
-## 1. TITRE A TROUVER
+## 1. Statistical relationships between genomic characteristics
 
 #### Relationships between genome length, MGE content, number of coding genes and GC content 
 
@@ -713,7 +713,7 @@ The results were compiled in the `Supplementary Table 2`.
 
 To further investigate the associations between genomic characteristics and isolation sources within a more restricted phylogenetic framework, we repeated the analyses on a subset of 65 genomes belonging to eight phylogenetic groups (Spotted Fever, Scapularis, Helvetica, Transitional, Typhus, Canadensis, Adalia, and Belli). For the `PGLS` and `GMMAT`, we used the `phylo-modif-belli.nwk`. The results were compiled in the `Supplementary Table 4`.
 
-## 3. PcoA
+## 3. Multivariate comparisons of genomic repertoires
 
 #### 3.1. Comparison of metabolic profiles across phylogenetic groups and isolation sources
 
@@ -913,13 +913,159 @@ colors_host <- c("vertebrate" = "#CC0000","Hematophageous" = "#000000", "Non_Hem
 ggplot(pcoa_df, aes(Axis1, Axis2, color = Host_category2)) + geom_point(size = 5, alpha = 0.80, shape=15) + scale_color_manual(values = colors_host) +  theme_classic() + labs(color = "Host category")
 ```
 
+#### 3.3. Comparison of mobile genetic element repertoires
 
+Here, we used the `MGE_symbiotic_genes_stats.txt` file, which includes the number of each MGE categories (plasmids, RAGE, RAGE-like islands, IS-associated transposases and putative prophages) for each genome (see sections [06](../06-Target_gene_analysis), [07](../07-RAGE), [08](../08-Phages_%26_defense) and [09](../09-Transposases%20and%20MGE%20length%20estimation).
 
-## 4. Other tests
+```r
+####R####
+library(ape)
+library(vegan)
+library(ggplot2)
+df <- read.delim("~/MGE_symbiotic_genes_stats.txt", dec=",", stringsAsFactors = FALSE)
+metadata <- read.delim("~/metadata.txt", stringsAsFactors = FALSE)
+# keep only MGE categories
+cols_keep <- c("nb_plasmids", "nb_RAGE", "nb_RAGE_island", "nb_Trp", "predicted_number_phage_PHASTEST")
+df <- df[, c("Acro", cols_keep)]
+metadata <- metadata[match(df$Acro, metadata$Acro), ]
+stopifnot(all(df$Acro == metadata$Acro))
+mat_f <- df[, cols_keep]
+rownames(mat_f) <- df$Acro
+# Transform MGE counts and calculate Bray–Curtis dissimilarities
+mat_log <- log1p(mat_f)
+dist_bc <- vegdist(mat_log, method = "bray")
+# Perform principal coordinate analysis
+pcoa_res <- pcoa(dist_bc)
+eig <- pcoa_res$values$Relative_eig
+eig <- eig[eig > 0]
+pcoa_df <- data.frame(Axis1 = pcoa_res$vectors[,1], Axis2 = pcoa_res$vectors[,2], Phylogenetic_group = metadata$Phylogenetic_group, Host_category2 = metadata$Host_category2)
+```
 
-Pangenome associated statistical analyses -> section 03
+### Phylogenetic groups
 
-Mantel test -> section 07
+```r
+####R####
+# Perform PERMANOVA
+adonis2(dist_bc ~ Phylogenetic_group, data = metadata, permutations = 999)
+```
+```
+         Df SumOfSqs      R2      F Pr(>F)    
+Model    12   4.5397 0.48394 6.0954  0.001 ***
+Residual 78   4.8410 0.51606                  
+Total    90   9.3806 1.00000   
+```
 
-Spearman correlation -> section 08
+Visualization:
+
+```r
+####R####
+colors_phylo <- c("SFG" = "#000000", "buchneri" = "#99CC33", "helvetica" = "#000099", "transitional" = "#FF9999", "typhus" = "#990066", "canadensis" = "#CC0000", "adalia" = "#00FFFF", "belli" = "#006600", "meloidae" = "#006666",
+                  "rhyzobius" = "darkorange", "limoniae" = "#6600CC", "leech" = "#CC99FF", "other_tisiphia" = "#CC9999")
+ggplot(pcoa_df, aes(Axis1, Axis2, color = Phylogenetic_group)) + geom_point(size = 5, alpha = 0.80, shape=15) + scale_color_manual(values = colors_phylo) + theme_classic() + labs(x = paste0("PCoA1 (", round(eig[1]*100,1), "%)"), y = paste0("PCoA2 (", round(eig[2]*100,1), "%)"), color = "Phylogenetic group")
+```
+
+### Isolation sources
+
+```r
+####R####
+# Perform PERMANOVA
+adonis2(dist_bc ~ Host_category2, data = metadata, permutations = 999)
+```
+```
+         Df SumOfSqs      R2      F Pr(>F)    
+Model     2   2.4487 0.26104 15.543  0.001 ***
+Residual 88   6.9319 0.73896                  
+Total    90   9.3806 1.00000                  
+```
+
+Visualization:
+
+```r
+####R####
+colors_host <- c("vertebrate" = "#CC0000", "Hematophageous" = "#000000", "Non_Hematophageous" = "#00FFFF")
+ggplot(pcoa_df, aes(Axis1, Axis2, color = Host_category2)) + geom_point(size = 5, alpha = 0.80, shape=15) + scale_color_manual(values = colors_host) + theme_classic() + labs(x = paste0("PCoA1 (", round(eig[1]*100,1), "%)"), y = paste0("PCoA2 (", round(eig[2]*100,1), "%)"), color = "Host category")
+```
+
+#### 3.4. Comparison of putative symbiosis-associated gene repertoires
+
+Here, we used the `MGE_symbiotic_genes_stats.txt` file, which includes counts of putative symbiosis-associated genes and gene clusters for each genome (CIF, OTU, Ulp1, ANK, LRR, TPR, Undecim, RiPP and NRPS). Counts were log1p-transformed before calculating Bray–Curtis dissimilarities.
+
+```r
+####R####
+library(ape)
+library(vegan)
+library(ggplot2)
+df <- read.delim("~/MGE_symbiotic_genes_stats.txt", dec=",", stringsAsFactors = FALSE)
+metadata <- read.delim("~/metadata.txt", stringsAsFactors = FALSE)
+
+cols_keep <- c("CIF", "OTU_ORF", "Ulp1_ORF", "ANK_ORF", "LRR_ORF", "TPR_ORF", "Undecim_cluster", "RiPP", "NRPS")
+df <- df[, c("Acro", cols_keep)]
+metadata <- metadata[match(df$Acro, metadata$Acro), ]
+stopifnot(all(df$Acro == metadata$Acro))
+mat_f <- df[, cols_keep]
+rownames(mat_f) <- df$Acro
+
+# Transform counts and calculate Bray–Curtis dissimilarities
+mat_log <- log1p(mat_f)
+dist_bc <- vegdist(mat_log, method = "bray")
+
+# Perform principal coordinate analysis
+pcoa_res <- pcoa(dist_bc)
+eig <- pcoa_res$values$Relative_eig
+eig <- eig[eig > 0]
+pcoa_df <- data.frame(Axis1 = pcoa_res$vectors[,1], Axis2 = pcoa_res$vectors[,2], Phylogenetic_group = metadata$Phylogenetic_group, Host_category2 = metadata$Host_category2)
+```
+
+### Phylogenetic groups
+
+```r
+####R####
+# Perform PERMANOVA
+adonis2(dist_bc ~ Phylogenetic_group, data = metadata, permutations = 999)
+```
+```
+         Df SumOfSqs      R2      F Pr(>F)    
+Model    12   1.8910 0.62763 10.956  0.001 ***
+Residual 78   1.1219 0.37237                  
+Total    90   3.0129 1.00000                  
+```
+
+Visualization:
+
+```r
+####R####
+colors_phylo <- c("SFG" = "#000000", "buchneri" = "#99CC33", "helvetica" = "#000099", "transitional" = "#FF9999", "typhus" = "#990066", "canadensis" = "#CC0000", "adalia" = "#00FFFF", "belli" = "#006600", "meloidae" = "#006666",
+                  "rhyzobius" = "darkorange", "limoniae" = "#6600CC", "leech" = "#CC99FF", "other_tisiphia" = "#CC9999")
+ggplot(pcoa_df, aes(Axis1, Axis2, color = Phylogenetic_group)) + geom_point(size = 5, alpha = 0.80, shape=15) + scale_color_manual(values = colors_phylo) + theme_classic() + labs(x = paste0("PCoA1 (", round(eig[1]*100,1), "%)"), y = paste0("PCoA2 (", round(eig[2]*100,1), "%)"), color = "Phylogenetic group")
+```
+
+### Isolation sources
+
+```r
+####R####
+# Perform PERMANOVA
+adonis2(dist_bc ~ Host_category2, data = metadata, permutations = 999)
+```
+```
+         Df SumOfSqs      R2      F Pr(>F)    
+Model     2  0.80458 0.26705 16.031  0.001 ***
+Residual 88  2.20830 0.73295                  
+Total    90  3.01288 1.00000                  
+```
+
+Visualization:
+
+```r
+####R####
+colors_host <- c("vertebrate" = "#CC0000", "Hematophageous" = "#000000", "Non_Hematophageous" = "#00FFFF")
+ggplot(pcoa_df, aes(Axis1, Axis2, color = Host_category2)) + geom_point(size = 5, alpha = 0.80, shape=15) + scale_color_manual(values = colors_host) + theme_classic() + labs(x = paste0("PCoA1 (", round(eig[1]*100,1), "%)"), y = paste0("PCoA2 (", round(eig[2]*100,1), "%)"), color = "Host category")
+```
+
+## 4. Other statistical analyses
+
+Other statistical analyses performed in this study are described in their respective sections:
+
+- `Pangenome`-related statistical analyses: section [03](../03-Pangenome%20and%20phylogenies).
+- `Mantel` test: section [07](../07-RAGE).
+- `Spearman correlation` analysis: section [08](../08-Phages_%26_defense).
 
