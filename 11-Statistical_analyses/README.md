@@ -37,7 +37,7 @@ W = 469, p-value = 0.0001162
 
 #### Relationships between genome length, MGE content, number of coding genes and GC content 
 
-We performed simple linear regression analyses between total genome length and selected genomic characteristics. We also investigated whether the genomic fractions occupied by specific MGE categories were associated with the overall genomic fraction occupied by MGEs.
+We used the `global_statsG.txt` file to performed simple linear regression analyses between total genome length and selected genomic characteristics. We also investigated whether the genomic fractions occupied by specific MGE categories were associated with the overall genomic fraction occupied by MGEs.
 
 | Model | Response variable (Y) | Explanatory variable (X) |
 |---|---|---|
