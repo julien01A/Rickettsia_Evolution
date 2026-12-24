@@ -58,7 +58,10 @@ Quality and multiple statistics were accessed using `miComplete (v1.1.1)` (<http
 miComplete set.tab --hmms Bact105 #set.tab a tabular separated file containing per line both a path to the Rickettsia genome and the type (here fna)
 ```
 
+See the `Supplementary Table 1` for the values.
+
 ## 4. Genome visualization
 The *Rickettsia* R-Cv genome representations was then performed using the `Proksee` online tool (<https://proksee.ca/>, doi: <https://doi.org/10.1093/nar/gkad326>).
 
+See the `Supplementary Fig. 1` for the final visualization.
 
