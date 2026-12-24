@@ -290,7 +290,7 @@ mkdir db
 mv "${DATABASE}"* db/
 ```
 
-Note that no `RIP` domains were ultimately detected, suggesting their absence in *Rickettsia* and *Tisiphia*.
+Note that no putative `RIP` domains were detected in only three *Rickettsia* genomes belonging to the canadensis group and in one *Tisiphia* genome. However, the relatively high E-values (ranging from 0.016 to 0.29) suggest that these detections remain uncertain and that `RIP` domains are likely largely absent across *Rickettsia* and *Tisiphia*.
 
 ## 5. Further characterization of protein domain architecture
 
