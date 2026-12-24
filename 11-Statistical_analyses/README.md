@@ -717,7 +717,9 @@ To further investigate the associations between genomic characteristics and isol
 
 #### 3.1. Comparison of metabolic profiles across phylogenetic groups and isolation sources
 
-To investigate the diversity of metabolic repertoires across *Rickettsia* and *Tisiphia*, we compared genome-level metabolic module profiles using `Bray–Curtis` dissimilarities. Differences in metabolic profiles were investigated according to phylogenetic group and isolation source. To this end, metabolic module profiles were extracted from the `FULL_v2_synthesis.txt` file (obtained from KEGG analyses, see section [04](../04-Patwhays_with_KEGG), while phylogenetic group and isolation source information were obtained from the `metadata.txt` file. The metabolic module matrix was transposed to obtain a genome-by-module matrix. Genome identifiers were matched between the metabolic dataset and the associated metadata, and their ordering was checked before subsequent analyses.
+#### Phylogenetic groups
+
+To investigate the diversity of metabolic repertoires across *Rickettsia* and *Tisiphia*, we compared genome-level metabolic module profiles using `Bray–Curtis` dissimilarities. Differences in metabolic profiles were investigated according to phylogenetic group and isolation source. To this end, metabolic module profiles were extracted from the `FULL_v2_synthesis.txt` file (obtained from KEGG analyses, see section [04](../04-Patwhays_with_KEGG)), while phylogenetic group and isolation source information were obtained from the `metadata.txt` file:
 
 ```r
 ####R####
@@ -729,31 +731,225 @@ library(FSA)
 library(multcompView)
 
 # Import metabolic module profiles
-df <- read.delim("D:/THESE_Julien/Papier_Rickettsia_genomic_evolution/metabolism/FULL_v2_synthesis.txt", stringsAsFactors = FALSE)
-
-# Convert metabolic module values to numeric format
+df <- read.delim("~/FULL_v2_synthesis.txt", stringsAsFactors = FALSE)
 df[, 4:ncol(df)] <- lapply(df[, 4:ncol(df)], function(x) as.numeric(gsub(",", ".", x)))
-
 # Import genome metadata
 metadata <- read.delim("D:/THESE_Julien/Papier_Rickettsia_genomic_evolution/metabolism/metadata.txt", stringsAsFactors = FALSE)
-
 # Generate a genome-by-module matrix
 mat <- df %>%
   select(module_name, 4:ncol(df)) %>%
   column_to_rownames("module_name")
 mat <- as.data.frame(t(mat))
-
 # Match genome identifiers between the metabolic matrix and metadata
 common <- intersect(rownames(mat), metadata$Acro)
 mat_f <- mat[common, ]
 metadata_f <- metadata %>%
   filter(Acro %in% common) %>%
   column_to_rownames("Acro")
-
 # Reorder metadata according to the metabolic matrix
 metadata_f <- metadata_f[rownames(mat_f), ]
 stopifnot(all(rownames(mat_f) == rownames(metadata_f)))
 ```
+
+Then, pairwise dissimilarities between genome-level metabolic profiles were calculated using the `Bray–Curtis` dissimilarity index using the `vegan` package:
+
+```r
+####R####
+dist_bc <- vegdist(mat_f, method = "bray")
+```
+
+To determine whether metabolic profiles differed among phylogenetic groups, a permutational multivariate analysis of variance (PERMANOVA) was performed with 999 permutations.
+
+```r
+####R####
+# Test the association between metabolic profiles and phylogenetic group
+adonis2(dist_bc ~ Phylogenetic_group, data = metadata, permutations = 999)
+```
+```
+         Df SumOfSqs      R2      F Pr(>F)  
+Model    12 0.042166 0.23244 1.9684  0.012 *
+Residual 78 0.139242 0.76756                
+Total    90 0.181408 1.00000                
+```
+
+A principal coordinate analysis (`PCoA`) was performed on the Bray–Curtis dissimilarity matrix to visualize similarities and differences in metabolic profiles among genomes. Genomes were projected onto the first two principal coordinate axes and colored according to their phylogenetic group:
+
+```r
+####R####
+# Perform principal coordinate analysis
+pcoa <- cmdscale(dist_bc, eig = TRUE, k = 2)
+# Compile principal coordinates and associated metadata
+pcoa_df <- data.frame(Axis1 = pcoa$points[,1], Axis2 = pcoa$points[,2], Phylogenetic_group = metadata_f$Phylogenetic_group, Host_category2 = metadata_f$Host_category2)
+# Calculate the proportion of variation associated with each axis
+pcoa <- cmdscale(dist_bc, eig = TRUE, k = 2)
+eig <- pcoa$eig
+variance_explained <- eig / sum(eig)
+variance_explained[1:2]
+paste0("Axis1: ", round(100 * variance_explained[1], 2), "%")
+paste0("Axis2: ", round(100 * variance_explained[2], 2), "%")
+# Define colors associated with phylogenetic groups
+colors_phylo <- c("SFG" = "#000000", "buchneri" = "#99CC33", "helvetica" = "#000099", "transitional" = "#FF9999", "typhus" = "#990066", "canadensis" = "#CC0000", "adalia" = "#00FFFF", "belli" = "#006600", "meloidae" = "#006666",
+  "rhyzobius" = "darkorange", "limoniae" = "#6600CC", "leech" = "#CC99FF", "other_tisiphia" = "#CC9999")
+cols <- adjustcolor(colors_phylo[pcoa_df$Phylogenetic_group], alpha.f = 0.85)
+# Visualize metabolic profiles according to phylogenetic group
+plot(pcoa_df$Axis1, pcoa_df$Axis2,
+     col = cols,
+     pch = 15,
+     cex = 2.2,
+     xlab = "PCoA1", ylab = "PCoA2")
+```
+```
+> variance_explained[1:2]
+[1] 0.6809430 0.1796605
+```
+
+#### Isolation source
+
+### Comparison of metabolic profiles across isolation sources
+
+Here, the association between metabolic profiles and isolation source was investigated using the same general analytical framework as that described for phylogenetic groups.
+
+The PERMANOVA performed using 999 permutations:
+
+```r
+####R####
+# Test the association between metabolic profiles and isolation source
+adonis2(dist_bc ~ Host_category2, data = metadata, permutations = 999)
+```
+```
+         Df SumOfSqs      R2      F Pr(>F)  
+Model     2 0.009448 0.05208 2.4174  0.053 .
+Residual 88 0.171960 0.94792                
+Total    90 0.181408 1.00000  
+```
+
+The visualization:
+
+```r
+####R####
+# Perform principal coordinate analysis
+pcoa <- cmdscale(dist_bc, eig = TRUE, k = 2)
+# Compile principal coordinates and associated metadata
+pcoa_df <- data.frame(Axis1 = pcoa$points[,1], Axis2 = pcoa$points[,2], Phylogenetic_group = metadata_f$Phylogenetic_group, Host_category2 = metadata_f$Host_category2)
+# Define colors associated with isolation source categories
+colors_host <- c("vertebrate" = "#CC0000", "Hematophageous" = "#000000", "Non_Hematophageous" = "#00FFFF")
+pcoa_df$Host_category2 <- factor(pcoa_df$Host_category2, levels = names(colors_host))
+cols <- adjustcolor(colors_host[pcoa_df$Host_category2], alpha.f = 0.85)
+# Visualize metabolic profiles according to isolation source
+plot(pcoa_df$Axis1, pcoa_df$Axis2, col = cols, pch = 15, cex = 2.2)
+```
+
+#### 3.2. Comparison of secretion system and virulence factor repertoires
+
+To investigate differences in secretion system and virulence factor repertoires across *Rickettsia* and *Tisiphia*, genomic profiles were converted into a binary presence/absence matrix. Pairwise Bray–Curtis dissimilarities were calculated and used to perform principal coordinate analysis (PCoA) and permutational multivariate analysis of variance (PERMANOVA) according to phylogenetic group and isolation source.
+
+```r
+####R####
+library(ape)
+library(vegan)
+library(ggplot2)
+
+# Import secretion system and virulence factor profiles
+df <- read.delim("D:/THESE_Julien/Papier_Rickettsia_genomic_evolution/Secretion_systems/stats/matrix_SS_virulence_factors.txt", stringsAsFactors = FALSE)
+
+# Generate a binary genome-by-feature matrix
+rownames(df) <- make.unique(paste(df$Category, df$abb, sep = "_"))
+df$Category <- NULL
+df$abb <- NULL
+df[df > 0] <- 1
+mat_f <- t(df)
+
+# Import and reorder genome metadata
+metadata <- read.delim("D:/THESE_Julien/Papier_Rickettsia_genomic_evolution/Secretion_systems/stats/metadata.txt", stringsAsFactors = FALSE)
+metadata <- metadata[match(rownames(mat_f), metadata$Acro), ]
+stopifnot(all(rownames(mat_f) == metadata$Acro))
+
+# Calculate Bray–Curtis dissimilarities
+dist_jac <- vegdist(mat_f, method = "bray")
+
+# Perform principal coordinate analysis
+pcoa_res <- pcoa(dist_jac)
+eig <- pcoa_res$values$Relative_eig
+eig <- eig[eig > 0]
+
+pcoa_df <- data.frame(
+  Axis1 = pcoa_res$vectors[,1],
+  Axis2 = pcoa_res$vectors[,2],
+  Phylogenetic_group = metadata$Phylogenetic_group,
+  Host_category2 = metadata$Host_category2
+)
+```
+
+### Phylogenetic groups
+
+Differences in secretion system and virulence factor repertoires among phylogenetic groups were assessed using PERMANOVA with 999 permutations.
+
+- **Response:** Bray–Curtis dissimilarity matrix derived from binary genomic profiles.
+- **Explanatory variable:** phylogenetic group (`Phylogenetic_group`).
+
+```r
+####R####
+# Perform PERMANOVA
+adonis2(dist_jac ~ Phylogenetic_group,
+        data = metadata,
+        permutations = 999)
+```
+
+Genomic profiles were visualized along the first two PCoA axes, with genomes colored according to their phylogenetic group.
+
+```r
+####R####
+# Define phylogenetic group colors
+colors_phylo <- c("SFG" = "#000000",  "buchneri" = "#99CC33",  "helvetica" = "#000099",  "transitional" = "#FF9999",
+                  "typhus" = "#990066",  "canadensis" = "#CC0000",  "adalia" = "#00FFFF",  "belli" = "#006600",  "meloidae" = "#006666",
+                  "rhyzobius" = "darkorange",  "limoniae" = "#6600CC",  "leech" = "#CC99FF",  "other_tisiphia" = "#CC9999")
+
+# Visualize PCoA results
+ggplot(pcoa_df,
+       aes(Axis1, Axis2, color = Phylogenetic_group)) +
+  geom_point(size = 5, alpha = 0.80, shape=15) +
+  scale_color_manual(values = colors_phylo) +
+  theme_classic() +
+  labs(
+    x = paste0("PCoA1 (", round(eig[1]*100,1), "%)"),
+    y = paste0("PCoA2 (", round(eig[2]*100,1), "%)"),
+    color = "Phylogenetic group")
+```
+
+### Isolation sources
+
+Differences in secretion system and virulence factor repertoires among isolation source categories were assessed using PERMANOVA with 999 permutations.
+
+- **Response:** Bray–Curtis dissimilarity matrix derived from binary genomic profiles.
+- **Explanatory variable:** isolation source (`Host_category2`).
+
+```r
+####R####
+# Perform PERMANOVA
+adonis2(dist_jac ~ Host_category2,
+        data = metadata,
+        permutations = 999)
+```
+
+Genomic profiles were visualized along the first two PCoA axes, with genomes colored according to their isolation source.
+
+```r
+####R####
+# Define isolation source colors
+colors_host <- c("vertebrate" = "#CC0000","Hematophageous" = "#000000", "Non_Hematophageous" = "#00FFFF")
+
+# Visualize PCoA results
+ggplot(pcoa_df,
+       aes(Axis1, Axis2, color = Host_category2)) +
+  geom_point(size = 5, alpha = 0.80, shape=15) +
+  scale_color_manual(values = colors_host) +
+  theme_classic() +
+  labs(
+    x = paste0("PCoA1 (", round(eig[1]*100,1), "%)"),
+    y = paste0("PCoA2 (", round(eig[2]*100,1), "%)"),
+    color = "Host category")
+```
+
 
 ## 4. Other tests
 
