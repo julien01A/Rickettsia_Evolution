@@ -805,8 +805,6 @@ plot(pcoa_df$Axis1, pcoa_df$Axis2,
 
 #### Isolation source
 
-### Comparison of metabolic profiles across isolation sources
-
 Here, the association between metabolic profiles and isolation source was investigated using the same general analytical framework as that described for phylogenetic groups.
 
 The PERMANOVA performed using 999 permutations:
@@ -841,114 +839,80 @@ plot(pcoa_df$Axis1, pcoa_df$Axis2, col = cols, pch = 15, cex = 2.2)
 
 #### 3.2. Comparison of secretion system and virulence factor repertoires
 
-To investigate differences in secretion system and virulence factor repertoires across *Rickettsia* and *Tisiphia*, genomic profiles were converted into a binary presence/absence matrix. Pairwise Bray–Curtis dissimilarities were calculated and used to perform principal coordinate analysis (PCoA) and permutational multivariate analysis of variance (PERMANOVA) according to phylogenetic group and isolation source.
+Here, we used the `matrix_SS_virulence_factors.txt` which includes a secretion system synthesis and putative virulence list for each genome (obtained from KEGG analyses, see section [04](../04-Patwhays_with_KEGG), and from gene target analyses, see section [06](../06-Target_gene_analysis)).
 
 ```r
 ####R####
 library(ape)
 library(vegan)
 library(ggplot2)
-
-# Import secretion system and virulence factor profiles
-df <- read.delim("D:/THESE_Julien/Papier_Rickettsia_genomic_evolution/Secretion_systems/stats/matrix_SS_virulence_factors.txt", stringsAsFactors = FALSE)
-
-# Generate a binary genome-by-feature matrix
+df <- read.delim("~/matrix_SS_virulence_factors.txt", stringsAsFactors = FALSE)
 rownames(df) <- make.unique(paste(df$Category, df$abb, sep = "_"))
 df$Category <- NULL
 df$abb <- NULL
 df[df > 0] <- 1
 mat_f <- t(df)
-
-# Import and reorder genome metadata
 metadata <- read.delim("D:/THESE_Julien/Papier_Rickettsia_genomic_evolution/Secretion_systems/stats/metadata.txt", stringsAsFactors = FALSE)
 metadata <- metadata[match(rownames(mat_f), metadata$Acro), ]
 stopifnot(all(rownames(mat_f) == metadata$Acro))
 
 # Calculate Bray–Curtis dissimilarities
-dist_jac <- vegdist(mat_f, method = "bray")
+dist_bray <- vegdist(mat_f, method = "bray")
 
 # Perform principal coordinate analysis
-pcoa_res <- pcoa(dist_jac)
+pcoa_res <- pcoa(dist_bray)
 eig <- pcoa_res$values$Relative_eig
 eig <- eig[eig > 0]
-
-pcoa_df <- data.frame(
-  Axis1 = pcoa_res$vectors[,1],
-  Axis2 = pcoa_res$vectors[,2],
-  Phylogenetic_group = metadata$Phylogenetic_group,
-  Host_category2 = metadata$Host_category2
-)
+pcoa_df <- data.frame(Axis1 = pcoa_res$vectors[,1], Axis2 = pcoa_res$vectors[,2], Phylogenetic_group = metadata$Phylogenetic_group, Host_category2 = metadata$Host_category2)
 ```
 
 ### Phylogenetic groups
 
-Differences in secretion system and virulence factor repertoires among phylogenetic groups were assessed using PERMANOVA with 999 permutations.
-
-- **Response:** Bray–Curtis dissimilarity matrix derived from binary genomic profiles.
-- **Explanatory variable:** phylogenetic group (`Phylogenetic_group`).
-
 ```r
 ####R####
 # Perform PERMANOVA
-adonis2(dist_jac ~ Phylogenetic_group,
-        data = metadata,
-        permutations = 999)
+adonis2(dist_jac ~ Phylogenetic_group, data = metadata, permutations = 999)
+```
+```
+         Df SumOfSqs      R2    F Pr(>F)    
+Model    12  0.33809 0.46326 5.61  0.001 ***
+Residual 78  0.39172 0.53674                
+Total    90  0.72981 1.00000                
 ```
 
-Genomic profiles were visualized along the first two PCoA axes, with genomes colored according to their phylogenetic group.
+Visualization:
 
 ```r
 ####R####
 # Define phylogenetic group colors
-colors_phylo <- c("SFG" = "#000000",  "buchneri" = "#99CC33",  "helvetica" = "#000099",  "transitional" = "#FF9999",
-                  "typhus" = "#990066",  "canadensis" = "#CC0000",  "adalia" = "#00FFFF",  "belli" = "#006600",  "meloidae" = "#006666",
+colors_phylo <- c("SFG" = "#000000",  "buchneri" = "#99CC33",  "helvetica" = "#000099",  "transitional" = "#FF9999", "typhus" = "#990066",  "canadensis" = "#CC0000",  "adalia" = "#00FFFF",  "belli" = "#006600",  "meloidae" = "#006666",
                   "rhyzobius" = "darkorange",  "limoniae" = "#6600CC",  "leech" = "#CC99FF",  "other_tisiphia" = "#CC9999")
-
 # Visualize PCoA results
-ggplot(pcoa_df,
-       aes(Axis1, Axis2, color = Phylogenetic_group)) +
-  geom_point(size = 5, alpha = 0.80, shape=15) +
-  scale_color_manual(values = colors_phylo) +
-  theme_classic() +
-  labs(
-    x = paste0("PCoA1 (", round(eig[1]*100,1), "%)"),
-    y = paste0("PCoA2 (", round(eig[2]*100,1), "%)"),
-    color = "Phylogenetic group")
+ggplot(pcoa_df, aes(Axis1, Axis2, color = Phylogenetic_group)) + geom_point(size = 5, alpha = 0.80, shape=15) + scale_color_manual(values = colors_phylo) + theme_classic(),  labs(color = "Phylogenetic group")
 ```
 
 ### Isolation sources
 
-Differences in secretion system and virulence factor repertoires among isolation source categories were assessed using PERMANOVA with 999 permutations.
-
-- **Response:** Bray–Curtis dissimilarity matrix derived from binary genomic profiles.
-- **Explanatory variable:** isolation source (`Host_category2`).
-
 ```r
 ####R####
 # Perform PERMANOVA
-adonis2(dist_jac ~ Host_category2,
-        data = metadata,
-        permutations = 999)
+adonis2(dist_jac ~ Host_category2, data = metadata, permutations = 999)
+```
+```
+         Df SumOfSqs      R2      F Pr(>F)    
+Model     2  0.18832 0.25804 15.303  0.001 ***
+Residual 88  0.54149 0.74196                  
+Total    90  0.72981 1.00000                  
 ```
 
-Genomic profiles were visualized along the first two PCoA axes, with genomes colored according to their isolation source.
+Visualization:
 
 ```r
 ####R####
-# Define isolation source colors
 colors_host <- c("vertebrate" = "#CC0000","Hematophageous" = "#000000", "Non_Hematophageous" = "#00FFFF")
-
-# Visualize PCoA results
-ggplot(pcoa_df,
-       aes(Axis1, Axis2, color = Host_category2)) +
-  geom_point(size = 5, alpha = 0.80, shape=15) +
-  scale_color_manual(values = colors_host) +
-  theme_classic() +
-  labs(
-    x = paste0("PCoA1 (", round(eig[1]*100,1), "%)"),
-    y = paste0("PCoA2 (", round(eig[2]*100,1), "%)"),
-    color = "Host category")
+ggplot(pcoa_df, aes(Axis1, Axis2, color = Host_category2)) + geom_point(size = 5, alpha = 0.80, shape=15) + scale_color_manual(values = colors_host) +  theme_classic() + labs(color = "Host category")
 ```
+
 
 
 ## 4. Other tests
